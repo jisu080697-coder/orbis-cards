@@ -12,7 +12,7 @@ const INTER = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&d
 const LOGO = readFileSync(join(here, '..', 'templates', 'orbis-logo-white.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');
 const LOGO_C = readFileSync(join(here, '..', 'templates', 'orbis-logo.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');   // 라이트 테마용 컬러 로고
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const br = s => esc(s).replace(/\n/g, '<br>');
+const br = s => esc(s).replace(/\n/g, '<br>').replace(/\[\[(.+?)\]\]/g, '<span class="hl">$1</span>');   // [[글자]] = 브랜드 라이트 블루로 강조 (2026-11-30)
 const src = p => !p ? '' : /^(https?|file|data):/.test(p) ? p : pathToFileURL(resolve(here, '..', p)).href;
 const RISK = '*거래에는 손실 위험이 있습니다. 이용약관이 적용됩니다.';
 
@@ -24,6 +24,12 @@ body{width:1080px;height:1350px;overflow:hidden;background:#05070b;color:#F5F6F8
 .scene{position:absolute;inset:0;width:1080px;height:1350px;object-fit:cover}
 .shade{position:absolute;left:0;right:0;top:0;height:720px;background:linear-gradient(180deg,rgba(5,7,11,.88) 0%,rgba(5,7,11,.55) 55%,rgba(5,7,11,0) 100%)}
 .shadeL{position:absolute;left:0;top:0;bottom:0;width:980px;background:linear-gradient(90deg,rgba(5,7,11,.94) 0%,rgba(5,7,11,.82) 45%,rgba(5,7,11,.4) 75%,rgba(5,7,11,0) 100%)}
+/* r.uniform = 한 편 안에서 제목 크기·굵기·행간·본문 명도 통일 (2026-11-30 사용자 기준: 제목 #F2F4F7 · 본문 저채도 그레이) */
+.u .ttl{font-size:72px!important;font-weight:500!important;line-height:1.18!important;letter-spacing:-.03em!important;color:#F2F4F7}.u .sub{color:rgba(242,244,247,.74);font-size:29px}.u .rows span,.u .list span{color:rgba(242,244,247,.6)}.u .rule{background:#2B64A6}
+.grp{margin-top:44px}.grp h5{font-size:28px;font-weight:600;color:#F2F4F7;margin:0 0 6px;padding-bottom:14px;border-bottom:1px solid rgba(43,100,166,.7)}.grp+.grp{margin-top:40px}
+.hl{color:#8FB0EA}.lt .hl{color:#164492}
+.specs{display:flex}.specs>div{flex:none;padding:0 46px;border-left:1px solid rgba(245,246,248,.2)}.specs>div:first-child{padding-left:0;border-left:0}
+.specs b{display:block;font:600 66px/1 Inter,'Pretendard Variable',sans-serif;letter-spacing:-.035em;color:#F5F6F8;white-space:nowrap}.specs span{display:block;margin-top:16px;font-size:26px;color:rgba(245,246,248,.72)}
 .shadeB{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(0deg,rgba(5,7,11,.95) 0%,rgba(5,7,11,.82) 45%,rgba(5,7,11,0) 100%)}
 .lg{left:80px;top:80px;width:190px}.lg svg{width:100%;height:auto;display:block}body:not(.lt) .lg svg *{fill:#fff!important}
 .pno{right:80px;top:92px;font:500 24px Inter,sans-serif;letter-spacing:.06em;color:rgba(245,246,248,.55)}
@@ -81,8 +87,8 @@ body.lt{font-family:'Wanted Sans Variable','Wanted Sans','Pretendard Variable',P
 </style>`;
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-const shell = (r, i, p, inner, shadeKind) => `<!doctype html><html lang="ko"><head><meta charset="utf-8">${CSS}</head><body${r.theme === 'light' ? ' class="lt"' : ''}>
-  ${p.scene ? `<img class="scene" src="${esc(src(p.scene))}" alt=""${p.shift ? ` style="transform-origin:100% 100%;transform:${esc(p.shift)}${p.fade ? ';-webkit-mask-image:radial-gradient(ellipse 37% 34% at 63% 62%,#000 35%,rgba(0,0,0,.6) 65%,transparent 100%)' : ''}"` : ''}>` : ''}
+const shell = (r, i, p, inner, shadeKind) => `<!doctype html><html lang="ko"><head><meta charset="utf-8">${CSS}</head><body class="${r.theme === 'light' ? 'lt' : ''}${r.uniform ? ' u' : ''}">
+  ${p.scene ? `<img class="scene" src="${esc(src(p.scene))}" alt=""${p.shift || p.filter ? ` style="${p.shift ? `transform-origin:100% 100%;transform:${esc(p.shift)}` : ''}${p.fade ? ';-webkit-mask-image:radial-gradient(ellipse 37% 34% at 63% 62%,#000 35%,rgba(0,0,0,.6) 65%,transparent 100%)' : ''}${p.filter ? `;filter:${esc(p.filter)}` : ''}"` : ''}>` : ''}
   ${shadeKind === 'none' ? '' : `<div class="${shadeKind === 'left' ? 'shadeL' : shadeKind === 'bottom' ? 'shadeB' : 'shade'}"></div>`}
   <div class="a lg">${r.theme === 'light' ? LOGO_C : LOGO}</div><div class="a pno">${String(i + 1).padStart(2, '0')} / ${String(r.pages.length).padStart(2, '0')}</div>
   ${inner}
@@ -95,13 +101,18 @@ const T = {
   cover: p => `${(p.chips || []).slice(0, 3).map((c, k) => `<div class="a chip" style="left:${p.pos === 'bottom' ? 240 + k * 110 : 200 + k * 110}px;top:${p.pos === 'bottom' ? 250 + k * 140 : 760 + k * 140}px"><i class="en">${esc(c[2] || c[0].slice(0, 3))}</i><div><b class="en">${esc(c[0])}</b><span>${esc(c[1] || '')}</span></div></div>`).join('')}
   <div class="a" style="left:80px;${p.pos === 'bottom' ? 'bottom:150px' : 'top:250px'};width:${p.pos === 'bottom' ? 600 : 920}px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
     <div class="ttl" style="font-size:${p.pos === 'bottom' || p.chips ? 70 : 84}px;margin-top:22px">${br(p.title)}</div><div class="rule"></div>
-    ${p.sub ? `<div class="sub" style="margin-top:30px">${br(p.sub)}</div>` : ''}</div>`,
+    ${p.sub ? `<div class="sub" style="margin-top:30px${p.subHi ? ';color:rgba(245,246,248,.86)' : ''}">${br(p.sub)}</div>` : ''}</div>
+  ${p.specs ? `<div class="a" style="left:0;right:0;bottom:0;height:460px;background:linear-gradient(0deg,rgba(5,7,11,.92) 0%,rgba(5,7,11,.7) 50%,rgba(5,7,11,0) 100%)"></div>
+  <div class="a specs" style="left:80px;right:80px;bottom:${p.specsBottom || 140}px">${p.specs.slice(0, 3).map(s => `<div><b>${esc(s[0])}</b><span>${esc(s[1] || '')}</span></div>`).join('')}</div>` : ''}`,
+  // specs = 테두리 없는 숫자 줄 [[큰 값, 설명]] 3개 (2026-11-30 사용자: 넘버링·계단식 카드 대신 수치 중심) · subHi = 소개 문장 밝게
   // 2 정보 표: 라벨 · 제목 · 얇은 정보 줄
   // p.pos='bottom' → 글자 덩어리를 아래로 (장면이 위쪽 · 2026-11-30 사용자: 장마다 같은 구성은 별로)
   info: p => `<div class="a" style="left:80px;${p.pos === 'bottom' ? 'bottom:130px' : 'top:250px'}">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
     <div class="ttl" style="font-size:76px;margin-top:22px">${br(p.title)}</div>
-    <div class="rows" style="margin-top:56px">${(p.rows || []).map(x => `<div><span>${esc(x[0])}</span><b style="font-weight:500">${esc(x[1])}</b></div>`).join('')}</div>
+    ${p.groups ? p.groups.map(g => `<div class="grp"><h5>${esc(g.h)}</h5><div class="rows">${(g.rows || []).map(x => `<div><span>${esc(x[0])}</span><b style="font-weight:500">${esc(x[1])}</b></div>`).join('')}</div></div>`).join('')
+      : `<div class="rows" style="margin-top:56px">${(p.rows || []).map(x => `<div><span>${esc(x[0])}</span><b style="font-weight:500">${esc(x[1])}</b></div>`).join('')}</div>`}
     ${p.next ? `<div class="nx">${esc(p.next)}<i></i></div>` : ''}</div>`,
+  // groups = 소제목으로 나눈 정보 묶음 [{ h:'암호화폐', rows:[[항목, 값]] }] (2026-11-30)
   // 3 큰 숫자: 은빛 숫자 · 제목 · 목록 (장면은 오른쪽)
   number: p => `${p.label ? `<div class="a lab" style="left:80px;top:200px">${esc(p.label)}</div>` : ''}<div class="a" style="left:66px;top:${p.label ? 250 : 220}px"><div class="huge">${esc(p.num)}</div></div>
     <div class="a" style="left:80px;top:${p.label ? 545 : 500}px"><div class="ttl" style="font-size:72px">${br(p.title)}</div>${p.sub ? `<div class="sub" style="margin-top:22px">${br(p.sub)}</div>` : ''}</div>
@@ -114,7 +125,7 @@ const T = {
     <div class="steps" style="margin-top:56px">${(p.items || []).map(x => `<div><span class="ck">${CHECK}</span>${esc(x)}</div>`).join('')}</div></div>`,
   // 5 비교: 큰 영문 두 단어 · 두 칸 비교 (장면 = 아래쪽)
   compare: p => `<div class="a" style="left:80px;top:250px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
-    <div class="ttl en" style="font-size:${(p.cols || []).map(c => c.name).join('').length > 12 ? 92 : 118}px;font-weight:600;letter-spacing:-.04em;margin-top:18px">${(p.cols || []).map(c => esc(c.name)).join('<span style="font-weight:300;color:rgba(245,246,248,.4);margin:0 28px">/</span>')}</div>
+    ${p.title ? `<div class="ttl" style="font-size:76px;margin-top:22px">${br(p.title)}</div>` : `<div class="ttl en" style="font-size:${(p.cols || []).map(c => c.name).join('').length > 12 ? 92 : 118}px;font-weight:600;letter-spacing:-.04em;margin-top:18px">${(p.cols || []).map(c => esc(c.name)).join('<span style="font-weight:300;color:rgba(245,246,248,.4);margin:0 28px">/</span>')}</div>`}
     ${p.sub ? `<div class="sub" style="margin-top:18px">${br(p.sub)}</div>` : ''}
     <div class="cols" style="margin-top:64px">${(p.cols || []).map(c => `<div><h4>${esc(c.name)}</h4>${(c.items || []).map(x => `<p><i class="dash"></i>${esc(x)}</p>`).join('')}</div>`).join('')}</div></div>`,
   // 7 표: 계좌 4종처럼 이름 + 값 3칸 (head = 칸 이름 4개 · rows = [이름, 값, 값, 값] · note = 아래 작은 공통 조건)
@@ -156,7 +167,8 @@ const T = {
   // 6 요약: 큰 번호 세 줄
   summary: p => `<div class="a" style="left:80px;top:250px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
     <div class="ttl" style="font-size:76px;margin-top:22px">${br(p.title)}</div>
-    <div class="sum" style="margin-top:50px;width:660px">${(p.items || []).map((x, k) => `<div><em>${String(k + 1).padStart(2, '0')}</em><div><b>${esc(x[0])}</b><span>${esc(x[1] || '')}</span></div></div>`).join('')}</div></div>`,
+    <div class="sum" style="margin-top:50px;width:660px">${(p.items || []).map((x, k) => `<div><em>${String(k + 1).padStart(2, '0')}</em><div><b>${esc(x[0])}</b><span>${esc(x[1] || '')}</span></div></div>`).join('')}</div>
+    ${p.next ? `<div class="nx">${esc(p.next)}<i></i></div>` : ''}</div>`,
 };
 const SHADE = { number: 'left', steps: 'left', info: 'left', summary: 'left' };
 
