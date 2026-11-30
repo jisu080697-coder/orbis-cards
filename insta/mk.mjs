@@ -8,9 +8,9 @@ export const MK_OPTS = {
   cover: ['cover.2', 'cover.3', 'cover.1'],
   k: ['line.1', 'num.1'],
   why: ['list.2', 'list.1', 'sum.1', 'step.3'],
-  trio: ['rank.1', 'move.1', 'list.1'],
+  trio: ['perf.1', 'rank.1', 'move.1', 'list.1'],
   peers: ['bar.2', 'move.1'],
-  watch5: ['list.1', 'rank.1', 'econ.1'],
+  watch5: ['date.1', 'list.1', 'rank.1', 'econ.1'],
 };
 
 const S = v => String(v == null ? '' : v);
@@ -25,9 +25,9 @@ function slots(r) {
   const photo = r.cover || w.photo2 || w.photo || (r.end || {}).photo || '';
   const out = {
     cover: { title1: S(r.title1), title2: S(r.title2), title: S(r.title1) + '\n[[' + S(r.title2) + ']]', sub: S(r.sub), tag: S(r.tag || '미국 증시'), date: S(r.date), photo },
-    k: { label: S(k.tagB || k.tagA || '주가'), title: mark(k.title, k.hl), points: k.points || [], up: !!k.up, close: S(k.close), ext: S(k.ext), text: S(k.text), quote: S(k.quote), pct: lastPct((k.quoteHl || [])[0]) || lastPct(k.title) || lastPct(r.sub) },
+    k: { label: S(k.tagB || k.tagA || '주가'), title: mark(k.title, k.hl), points: k.points || [], up: !!k.up, close: S(k.close), ext: S(k.ext), text: one(k.text), idx: S(k.idx) || S((k.quoteHl || [])[0]).replace(/\s*[+\-−]?\d+(?:\.\d+)?%\s*$/, '').trim(), pctFull: S(k.pctFull), csrc: S(k.src),   /* 2026-11-30 사용자: 예전 좁은 틀용 줄바꿈이 넓은 틀에서 어색 → 한 문단으로 */ quote: S(k.quote), pct: lastPct((k.quoteHl || [])[0]) || lastPct(k.title) || lastPct(r.sub) },
     why: { label: S(w.tagB || w.tagA || '이유'), title: mark(w.title, w.hl), items: (w.reasons || []).slice(0, 3).map(x => [S(x[0]), S(x[1])]) },
-    trio: { label: S(t.tagB || t.tagA || '세 종목 흐름'), title: mark(t.title, t.hl), rows: (t.rows || []).slice(0, 3).map(x => [S(x[0]), S(x[1]), Number(x[2])]) },
+    trio: { label: S(t.tagB || t.tagA || '세 종목 흐름'), title: mark(t.title, t.hl), rows: (t.rows || []).slice(0, 3).map(x => [S(x[0]), S(x[1]), Number(x[2]), S(x[4])]) },
     watch5: { label: S(w5.tagB || w5.tagA || '다음에 볼 것'), title: mark(w5.title, w5.hl), rows: (w5.rows || []).slice(0, 3).map(x => [S(x[0]), S(x[1]), S(x[2]), S(x[3])]), note: S(w5.note) },
   };
   if ((pe.rows || []).length) out.peers = { label: S(pe.tagB || pe.tagA || '같은 업종'), title: mark(pe.title || '같은 업종\n하루 흐름', pe.hl), rows: (pe.rows || []).slice(0, 5).map(x => [S(x[0]), Number(x[1]), S(x[3])]), cmp: S(pe.cmp) };
@@ -42,7 +42,7 @@ const CONV = {
     'cover.3': d => ({ photo: d.photo, pos: '50% 35%', meta: [d.tag, d.date].filter(Boolean).join(' · '), title1: d.title1, title2: d.title2, sub: d.sub }),
   },
   k: {
-    'line.1': d => ({ label: d.label, title: d.title, points: d.points, up: d.up, close: d.close, ext: d.ext, text: d.text }),
+    'line.1': d => ({ label: d.label, title: d.title, points: d.points, up: d.up, close: d.close, ext: d.ext, text: d.text, idx: d.idx, pct: d.pctFull || d.pct, csrc: d.csrc }),
     'num.1': d => ({ label: d.label, value: d.pct || d.close.replace(/^\D+/, ''), title: d.title, src: one(d.quote) }),
     'num.2': d => ({ label: d.label, title: d.title, pair: [[d.ext.replace(/\s*[\d,.]+$/, '') || '장중', (d.ext.match(/[\d,.]+$/) || [''])[0]], [d.close.replace(/\s*[\d,.]+$/, '') || '종가', (d.close.match(/[\d,.]+$/) || [''])[0]]], note: one(d.quote) }),
   },
@@ -53,6 +53,7 @@ const CONV = {
     'step.3': d => ({ label: d.label, title: d.title, items: d.items.map(x => [x[0], S(x[1]).split('\n')[0]]) }),
   },
   trio: {
+    'perf.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[0], x[3], x[2]]) }),   // 2026-11-30 피드백: 순위 숫자 대신 등락률 막대
     'rank.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[0], one(x[1]), pctS(x[2])]) }),
     'move.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => [x[0], S(x[1]).split('\n')[0], pctS(x[2])]) }),
     'list.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[0] + '  ' + pctS(x[2]), one(x[1])]) }),
@@ -62,6 +63,7 @@ const CONV = {
     'move.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => [x[0], x[2], pctS(x[1])]), src: d.cmp }),
   },
   watch5: {
+    'date.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => { const m = S(x[0]).match(/^(.*?)\s*\((.)\)\s*$/); return [m ? m[1] : S(x[0]), m ? m[2] + '요일' : '', x[2], x[3]]; }), src: d.note }),   // 2026-11-30 피드백: 체크 대신 날짜 강조
     'list.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[2], (x[0] ? x[0] + ' · ' : '') + x[3]]), src: d.note }),
     'rank.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[2], x[3], x[0]]), src: d.note }),
     'econ.1': d => ({ label: d.label, title: d.title, noStar: true, rows: d.rows.map(x => [x[0], '', x[1], x[2]]), src: d.note }),
