@@ -65,7 +65,7 @@ const CONV = {
     'move.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => [x[0], x[2], pctS(x[1])]), src: d.cmp }),
   },
   explain: {
-    'ex.2': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
+    'ex.2': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo, pos: '50% 12%' }),   // 2026-12-01 사용자: 3장 국기 위가 잘림 → 사진 위쪽을 보이게
     'ex.1': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
     'ex.4': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
     'tip.1': d => { const ss = d.text.match(/[\s\S]*?[.!?](?=\s|$)/g) || [d.text]; return { label: d.label, title: d.title, body: ss.length > 1 ? ss[0].trim() : '', tip: (ss.length > 1 ? ss.slice(1).join(' ') : d.text).trim(), tipLabel: '핵심 정리' }; },   // 사진 없을 때 (표지 사진 다시 안 씀)
