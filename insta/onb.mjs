@@ -102,13 +102,13 @@ const shell = (r, i, p, inner, shadeKind) => `<!doctype html><html lang="ko"><he
   <script>window.addEventListener('load',()=>document.fonts.ready.then(()=>{document.body.dataset.ready='1'}))</script></body></html>`;
 
 // 공통 머리 (라벨 · 제목 · 소개) · 새 배치들이 같이 씀 (2026-11-30)
-const hdr = p => `<div class="a" style="left:80px;top:220px;width:920px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}<div class="ttl" style="font-size:72px;margin-top:22px">${br(p.title)}</div>${p.sub ? `<div class="sub" style="margin-top:22px">${br(p.sub)}</div>` : ''}</div>`;
+const hdr = p => `<div class="a" style="left:80px;top:220px;width:920px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}<div class="ttl" style="font-size:${p.tsize || 72}px;margin-top:22px">${br(p.title)}</div>${p.sub ? `<div class="sub" style="margin-top:22px">${br(p.sub)}</div>` : ''}</div>`;
 const T = {
   // 1 표지: 위쪽 제목 · 아래쪽은 장면 주인공
   // p.pos='bottom' → 제목을 왼쪽 아래로 · p.chips=[[큰 글자, 작은 글자]] → 왼쪽 위에 떠 있는 유리 카드 (가격 숫자 넣지 않기)
   cover: p => `${(p.chips || []).slice(0, 3).map((c, k) => `<div class="a chip" style="left:${p.pos === 'bottom' ? 240 + k * 110 : 200 + k * 110}px;top:${p.pos === 'bottom' ? 250 + k * 140 : 760 + k * 140}px"><i class="en">${esc(c[2] || c[0].slice(0, 3))}</i><div><b class="en">${esc(c[0])}</b><span>${esc(c[1] || '')}</span></div></div>`).join('')}
   <div class="a" style="left:80px;${p.pos === 'bottom' ? 'bottom:150px' : `top:${p.ttop || 250}px`};width:${p.tw || (p.pos === 'bottom' ? 600 : 920)}px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
-    <div class="ttl" style="font-size:${p.tsize || (p.pos === 'bottom' || p.chips ? 70 : 84)}px;margin-top:22px${p.tsize ? ';font-weight:600;line-height:1.1' : ''}">${br(p.title)}</div><div class="rule"></div>
+    <div class="ttl" style="font-size:${p.tsize || (p.pos === 'bottom' || p.chips ? 70 : 84)}px;margin-top:22px${p.tbold ? ';font-weight:600;line-height:1.1' : ''}">${br(p.title)}</div><div class="rule"></div>
     ${p.sub ? `<div class="sub" style="margin-top:30px${p.subHi ? ';color:rgba(245,246,248,.86)' : ''}">${br(p.sub)}</div>` : ''}${p.next ? `<div class="nx">${esc(p.next)}<i></i></div>` : ''}</div>
   ${p.cgrid ? `<div class="a" style="left:0;right:0;bottom:0;height:${p.cgH || 640}px;background:linear-gradient(0deg,rgba(5,7,11,.97) 0%,rgba(5,7,11,.88) 55%,rgba(5,7,11,0) 100%)"></div>
   ${p.cgTitle ? `<div class="a" style="left:80px;bottom:${(p.cgBottom || 130) + (p.cgTitleGap || Math.ceil(p.cgrid.length / 3) * 124 + 26)}px;font-size:24px;font-weight:600;color:#8DC0DD">${esc(p.cgTitle)}</div>` : ''}
@@ -126,8 +126,8 @@ const T = {
   // specs = 테두리 없는 숫자 줄 [[큰 값, 설명]] 3개 (2026-11-30 사용자: 넘버링·계단식 카드 대신 수치 중심) · subHi = 소개 문장 밝게
   // 2 정보 표: 라벨 · 제목 · 얇은 정보 줄
   // p.pos='bottom' → 글자 덩어리를 아래로 (장면이 위쪽 · 2026-11-30 사용자: 장마다 같은 구성은 별로)
-  info: p => `<div class="a" style="left:80px;${p.pos === 'bottom' ? 'bottom:130px' : 'top:250px'}${p.kw ? `;--kw:${p.kw}px` : ''}">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
-    <div class="ttl" style="font-size:76px;margin-top:22px">${br(p.title)}</div>
+  info: p => `<div class="a" style="left:80px;${p.pos === 'bottom' ? 'bottom:130px' : `top:${p.ttop || 250}px`}${p.kw ? `;--kw:${p.kw}px` : ''}">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
+    <div class="ttl" style="font-size:${p.tsize || 76}px;margin-top:22px">${br(p.title)}</div>
     ${p.groups ? p.groups.map(g => `<div class="grp"><h5>${esc(g.h)}</h5><div class="rows">${(g.rows || []).map(x => `<div><span>${esc(x[0])}</span><b style="font-weight:500">${br(x[1])}</b></div>`).join('')}</div></div>`).join('')
       : `<div class="rows" style="margin-top:56px">${(p.rows || []).map(x => `<div><span>${esc(x[0])}</span><b style="font-weight:500">${br(x[1])}</b></div>`).join('')}</div>`}
     ${p.ctaQ ? `<div style="margin-top:70px;font-size:38px;font-weight:600;line-height:1.35;letter-spacing:-.02em;color:#F2F4F7">${br(p.ctaQ)}</div>` : ''}
