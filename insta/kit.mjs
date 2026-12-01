@@ -196,8 +196,8 @@ const T = {
     <div class="a" style="left:80px;top:64px;width:190px">${LOGO.replace('<svg', '<svg style="width:190px;height:auto;display:block"')}</div>
     <div class="a" style="left:60px;right:60px;top:${p.top || 760}px;text-align:center">
       ${p.meta ? `<div style="font-size:26px;font-weight:700;letter-spacing:.04em;color:var(--fg);opacity:.75">${esc(p.meta)}</div>` : ''}
-      <div class="ctl" style="margin-top:24px;white-space:nowrap">${esc(p.title1 || '')}</div>
-      <div class="ctl" style="white-space:nowrap"><span style="background:linear-gradient(90deg,var(--fg) 0%,var(--acc) 100%);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(p.title2 || '')}</span></div>
+      <div data-fitw="44" style="margin-top:26px;font-size:62px;font-weight:500;letter-spacing:-.03em;line-height:1.2;color:var(--fg);opacity:.92;white-space:nowrap">${esc(p.title1 || '')}</div>
+      <div data-fitw="60" style="margin-top:4px;font-size:104px;font-weight:700;letter-spacing:-.04em;line-height:1.18;white-space:nowrap"><span style="background:linear-gradient(90deg,${M === 'light' ? '#0E2D6C 0%,#3A6FCF' : M === 'mid' ? '#fff 0%,#B4CBF5' : '#fff 0%,#8FB0EA'} 100%);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(p.title2 || '')}</span></div>
       <div style="width:80px;height:5px;border-radius:3px;background:var(--acc);margin:34px auto 0"></div>
       ${p.sub ? `<div class="csub" style="margin-top:30px">${br(p.sub)}</div>` : ''}</div>
     <style>.risk{left:0!important;right:0;text-align:center}</style>`); },
