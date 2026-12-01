@@ -11,6 +11,7 @@ export const MK_OPTS = {
   trio: ['perf.1', 'rank.1', 'move.1', 'list.1'],
   peers: ['bar.2', 'move.1'],
   watch5: ['date.1', 'list.1', 'rank.1', 'econ.1'],
+  explain: ['ex.2', 'ex.1', 'ex.4'],   // 2026-12-01: 용어·행사 설명 + 사진 (카드마다 구성이 다를 때)
 };
 
 const S = v => String(v == null ? '' : v);
@@ -28,6 +29,7 @@ function slots(r) {
     k: { label: S(k.tagB || k.tagA || '주가'), title: mark(k.title, k.hl), points: k.points || [], up: !!k.up, close: S(k.close), ext: S(k.ext), text: one(k.text), idx: S(k.idx) || S((k.quoteHl || [])[0]).replace(/\s*[+\-−]?\d+(?:\.\d+)?%\s*$/, '').trim(), pctFull: S(k.pctFull), csrc: S(k.src),   /* 2026-11-30 사용자: 예전 좁은 틀용 줄바꿈이 넓은 틀에서 어색 → 한 문단으로 */ quote: S(k.quote), pct: lastPct((k.quoteHl || [])[0]) || lastPct(k.title) || lastPct(r.sub) },
     why: { label: S(w.tagB || w.tagA || '이유'), title: mark(w.title, w.hl), items: (w.reasons || []).slice(0, 3).map(x => [S(x[0]), S(x[1])]) },
     trio: { label: S(t.tagB || t.tagA || '세 종목 흐름'), title: mark(t.title, t.hl), rows: (t.rows || []).slice(0, 3).map(x => [S(x[0]), S(x[1]), Number(x[2]), S(x[4])]) },
+    explain: r.explain && S(r.explain.title) ? { label: S(r.explain.tagB || '알아두기'), title: mark(r.explain.title, r.explain.hl), text: one(r.explain.text), photo: S(r.explain.photo || w.photo || photo) } : null,
     watch5: { label: S(w5.tagB || w5.tagA || '다음에 볼 것'), title: mark(w5.title, w5.hl), rows: (w5.rows || []).slice(0, 3).map(x => [S(x[0]), S(x[1]), S(x[2]), S(x[3])]), note: S(w5.note) },
   };
   if ((pe.rows || []).length) out.peers = { label: S(pe.tagB || pe.tagA || '같은 업종'), title: mark(pe.title || '같은 업종\n하루 흐름', pe.hl), rows: (pe.rows || []).slice(0, 5).map(x => [S(x[0]), Number(x[1]), S(x[3])]), cmp: S(pe.cmp) };
@@ -53,7 +55,7 @@ const CONV = {
     'step.3': d => ({ label: d.label, title: d.title, items: d.items.map(x => [x[0], S(x[1]).split('\n')[0]]) }),
   },
   trio: {
-    'perf.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[0], x[3], x[2]]) }),   // 2026-11-30 피드백: 순위 숫자 대신 등락률 막대
+    'perf.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[0], /[=^]/.test(S(x[3])) ? '' : x[3], x[2]]) }),   // 2026-11-30 피드백: 순위 숫자 대신 등락률 막대
     'rank.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[0], one(x[1]), pctS(x[2])]) }),
     'move.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => [x[0], S(x[1]).split('\n')[0], pctS(x[2])]) }),
     'list.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[0] + '  ' + pctS(x[2]), one(x[1])]) }),
@@ -61,6 +63,11 @@ const CONV = {
   peers: {
     'bar.2': d => ({ label: d.label, title: d.title, bars: d.rows.map(x => [x[0], Math.abs(x[1]), pctS(x[1])]), hi: [0], src: d.cmp }),
     'move.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => [x[0], x[2], pctS(x[1])]), src: d.cmp }),
+  },
+  explain: {
+    'ex.2': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
+    'ex.1': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
+    'ex.4': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
   },
   watch5: {
     'date.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => { const m = S(x[0]).match(/^(.*?)\s*\((.)\)\s*$/); return [m ? m[1] : S(x[0]), m ? m[2] + '요일' : '', x[2], x[3]]; }), src: d.note }),   // 2026-11-30 피드백: 체크 대신 날짜 강조
@@ -72,9 +79,13 @@ const CONV = {
 
 export function mkReq(r) {
   const D = slots(r), tpl = r.tpl || {}, pages = [];
-  for (const k of ['cover', 'k', 'why', 'trio', 'watch5']) {   // 같은 업종(peers)은 v6부터 안 씀 · 스튜디오 장 수(6장)와 맞춤
+  const PLAN = ['explain', 'k', 'why', 'trio', 'watch5'], plan = [].concat(r.plan || []).filter((x, i, a) => PLAN.includes(x) && a.indexOf(x) === i);   // 2026-12-01: AI가 고른 구성 순서 · 없으면 예전 기본
+  for (const k of ['cover'].concat(plan.length >= 2 ? plan : ['k', 'why', 'trio', 'watch5'])) {   // 같은 업종(peers)은 v6부터 안 씀 · 스튜디오 장 수(6장)와 맞춤
     if (!D[k]) continue;
-    const t = MK_OPTS[k].includes(tpl[k]) ? tpl[k] : MK_OPTS[k][0];
+    let t = MK_OPTS[k].includes(tpl[k]) ? tpl[k] : MK_OPTS[k][0];
+    // 2026-12-01: 틀이 내용에 안 맞으면 다음 틀로 (5장 날짜형인데 날짜가 아닌 줄 · 4장 등락률 막대인데 3종목 미만이거나 움직임이 0%대)
+    if (t === 'date.1' && !(D[k].rows || []).every(x => /^\s*(\d{1,2}\.\d{1,2}|\d{1,2}월)/.test(S(x[0])))) t = 'list.1';
+    if (t === 'perf.1' && ((D[k].rows || []).length < 3 || Math.max(...(D[k].rows || []).map(x => Math.abs(+x[2] || 0))) < .3)) t = 'move.1';
     pages.push(Object.assign({ t, slot: k }, CONV[k][t](D[k])));
   }
   pages.push({ t: 'end.1', slot: 'end', title: '글로벌 시장의 흐름을\n[[Orbis와 함께]]', sub: '주요 시장 이슈부터\n경제지표와 시장 분석까지.' });
