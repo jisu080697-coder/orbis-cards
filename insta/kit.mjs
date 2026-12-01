@@ -18,7 +18,7 @@ const INTER = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;6
 const LOGO = readFileSync(join(here, '..', 'templates', 'orbis-logo-white.svg'), 'utf8').replace(/<\?xml[^>]*>/, '').replace(/<style>[\s\S]*?<\/style>/, '').replace('<svg', '<svg class="olg"');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PARA = s => { const a = String(s || '').split(/\n{2,}/); return a.length < 2 ? br(s) : a.map((x, k) => `<div style="${k ? 'margin-top:22px;' : ''}${k === a.length - 1 ? 'padding-left:24px;border-left:3px solid var(--acc);' : ''}">${(x.match(/[\s\S]*?[.!?](?=\s|$)/g) || [x]).map(t => `<div class="bal">${br(t.trim())}</div>`).join('')}</div>`).join(''); };   // 2026-12-01 사용자: 설명이 한 덩어리라 구분이 없음 · 줄바꿈 예민 → 문장마다 새 줄 + 줄 길이 고르게
-const br = s => esc(s).replace(/([가-힣A-Za-z0-9.]+\/[가-힣A-Za-z0-9.]+)/g, '<span style="white-space:nowrap">$1</span>').replace(/([가-힣]+당) (?=[\d.,]+[가-힣%])/g, '$1&nbsp;').replace(/\[\[([\s\S]+?)\]\]/g, '<em>$1</em>').replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+const br = s => esc(s).replace(/(\S*\([^()<>]{1,14}\)\S*)/g, '<span style="white-space:nowrap">$1</span>').replace(/([가-힣A-Za-z0-9.]+\/[가-힣A-Za-z0-9.]+)/g, '<span style="white-space:nowrap">$1</span>').replace(/([가-힣]+당) (?=[\d.,]+[가-힣%])/g, '$1&nbsp;').replace(/\[\[([\s\S]+?)\]\]/g, '<em>$1</em>').replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 const src = p => !p ? '' : /^(https?|file|data):/.test(p) ? p : pathToFileURL(resolve(here, '..', p)).href;
 const RISK = '*모든 거래에는 손실 위험이 있으며, 관련 이용약관이 적용됩니다.';
 const ICONS = {
