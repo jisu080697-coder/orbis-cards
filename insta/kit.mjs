@@ -713,7 +713,7 @@ Object.assign(T, { 'line.1': (r, i, p) => { const P = (p.points || []).map(Numbe
     ${p.ext ? `<div class="a" style="left:120px;top:${p.idx ? 620 : 580}px;font-size:24px;color:var(--fg2)">${esc(p.ext)}</div>` : ''}
     ${p.csrc ? `<div class="a" style="left:120px;right:120px;top:962px;font-size:20px;color:var(--fg3)">${esc(p.csrc)}</div>` : ''}
     ${P.length > 1 ? `<svg class="a" style="left:0;top:0" width="1080" height="1350"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.up ? '#E5484D' : 'currentColor'}" stop-opacity=".22"/><stop offset="1" stop-color="${p.up ? '#E5484D' : 'currentColor'}" stop-opacity="0"/></linearGradient></defs><g style="color:var(--acc)"><polygon points="${sx(0)},${Y0 + H} ${pts} ${sx(P.length - 1)},${Y0 + H}" fill="url(#lg1)"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${sx(P.length - 1)}" cy="${sy(P[P.length - 1])}" r="10" fill="${col}"/></g></svg>` : ''}
-    ${p.text ? `<div class="a sub" style="left:80px;right:80px;top:1060px;font-size:30px;line-height:1.75;color:var(--fg);word-break:keep-all;text-wrap:pretty">${br(p.text)}</div>` : ''}${SRC(p)}`); } });
+    ${p.text ? `<div class="a sub" style="left:80px;right:80px;top:1060px;font-size:30px;line-height:1.75;color:var(--fg);word-break:keep-all">${(String(p.text).match(/[\s\S]*?[.!?](?=\s|$)/g) || [p.text]).map(t => `<div class="bal">${br(t.trim())}</div>`).join('')}</div>` : ''}${SRC(p)}`); } });
 // 2026-11-30 피드백: perf.1 종목별 등락률 막대 { items[[이름, 티커, 등락률(숫자)]] } · date.1 일정형 { rows[[날짜, 요일, 제목, 설명]] }
 Object.assign(T, {
   'perf.1': (r, i, p) => { const it = p.items || [], mx = Math.max(...it.map(x => Math.abs(+x[2] || 0)), .1);
