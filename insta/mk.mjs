@@ -29,7 +29,7 @@ function slots(r) {
     k: { label: S(k.tagB || k.tagA || '주가'), title: mark(k.title, k.hl), points: k.points || [], up: !!k.up, close: S(k.close), ext: S(k.ext), text: one(k.text), idx: S(k.idx) || S((k.quoteHl || [])[0]).replace(/\s*[+\-−]?\d+(?:\.\d+)?%\s*$/, '').trim(), pctFull: S(k.pctFull), csrc: S(k.src),   /* 2026-11-30 사용자: 예전 좁은 틀용 줄바꿈이 넓은 틀에서 어색 → 한 문단으로 */ quote: S(k.quote), pct: lastPct((k.quoteHl || [])[0]) || lastPct(k.title) || lastPct(r.sub) },
     why: { label: S(w.tagB || w.tagA || '이유'), title: mark(w.title, w.hl), items: (w.reasons || []).slice(0, 3).map(x => [S(x[0]), S(x[1])]) },
     trio: { label: S(t.tagB || t.tagA || '세 종목 흐름'), title: mark(t.title, t.hl), rows: (t.rows || []).slice(0, 3).map(x => [S(x[0]), S(x[1]), Number(x[2]), S(x[4])]) },
-    explain: r.explain && S(r.explain.title) ? { label: S(r.explain.tagB || '알아두기'), title: mark(r.explain.title, r.explain.hl), text: one(r.explain.text), photo: S(r.explain.photo || w.photo || photo) } : null,
+    explain: r.explain && S(r.explain.title) ? { label: S(r.explain.tagB || '알아두기'), title: mark(r.explain.title, r.explain.hl), text: one(r.explain.text), photo: S(r.explain.photo) || ([S(w.photo)].find(x => x && x !== S(photo) && x !== S(w.photo2)) || '') } : null,   /* 2026-12-01 사용자: 사진 중복 사용 싫어 → 표지 사진은 설명 장에 다시 안 씀 */
     watch5: { label: S(w5.tagB || w5.tagA || '다음에 볼 것'), title: mark(w5.title, w5.hl), rows: (w5.rows || []).slice(0, 3).map(x => [S(x[0]), S(x[1]), S(x[2]), S(x[3])]), note: S(w5.note) },
   };
   if ((pe.rows || []).length) out.peers = { label: S(pe.tagB || pe.tagA || '같은 업종'), title: mark(pe.title || '같은 업종\n하루 흐름', pe.hl), rows: (pe.rows || []).slice(0, 5).map(x => [S(x[0]), Number(x[1]), S(x[3])]), cmp: S(pe.cmp) };
@@ -68,10 +68,11 @@ const CONV = {
     'ex.2': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
     'ex.1': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
     'ex.4': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
+    'tip.1': d => { const ss = d.text.match(/[\s\S]*?[.!?](?=\s|$)/g) || [d.text]; return { label: d.label, title: d.title, body: ss.length > 1 ? ss[0].trim() : '', tip: (ss.length > 1 ? ss.slice(1).join(' ') : d.text).trim(), tipLabel: '핵심 정리' }; },   // 사진 없을 때 (표지 사진 다시 안 씀)
   },
   watch5: {
     'date.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => { const m = S(x[0]).match(/^(.*?)\s*\((.)\)\s*$/); return [m ? m[1] : S(x[0]), m ? m[2] + '요일' : '', x[2], x[3]]; }), src: d.note }),   // 2026-11-30 피드백: 체크 대신 날짜 강조
-    'list.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[2], (x[0] ? x[0] + ' · ' : '') + x[3]]), src: d.note }),
+    'list.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[2], x[3], x[0]]), src: d.note }),   // 2026-12-01 피드백: 체크 대신 분류 라벨(POLICY · 정책 변수 등)을 제목 위에
     'rank.1': d => ({ label: d.label, title: d.title, items: d.rows.map(x => [x[2], x[3], x[0]]), src: d.note }),
     'econ.1': d => ({ label: d.label, title: d.title, noStar: true, rows: d.rows.map(x => [x[0], '', x[1], x[2]]), src: d.note }),
   },
@@ -85,6 +86,7 @@ export function mkReq(r) {
     let t = MK_OPTS[k].includes(tpl[k]) ? tpl[k] : MK_OPTS[k][0];
     // 2026-12-01: 틀이 내용에 안 맞으면 다음 틀로 (5장 날짜형인데 날짜가 아닌 줄 · 4장 등락률 막대인데 3종목 미만이거나 움직임이 0%대)
     if (t === 'date.1' && !(D[k].rows || []).every(x => /^\s*(\d{1,2}\.\d{1,2}|\d{1,2}월)/.test(S(x[0])))) t = 'list.1';
+    if (k === 'explain' && !D[k].photo) t = 'tip.1';   // 설명 장 사진이 아직 없으면 글만 (표지 사진 다시 쓰지 않기)
     if (t === 'perf.1' && ((D[k].rows || []).length < 3 || Math.max(...(D[k].rows || []).map(x => Math.abs(+x[2] || 0))) < .3)) t = 'move.1';
     pages.push(Object.assign({ t, slot: k }, CONV[k][t](D[k])));
   }
