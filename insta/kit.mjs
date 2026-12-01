@@ -17,6 +17,7 @@ const WANTED = 'https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/package
 const INTER = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap';
 const LOGO = readFileSync(join(here, '..', 'templates', 'orbis-logo-white.svg'), 'utf8').replace(/<\?xml[^>]*>/, '').replace(/<style>[\s\S]*?<\/style>/, '').replace('<svg', '<svg class="olg"');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PARA = s => { const a = String(s || '').split(/\n{2,}/); return a.length < 2 ? br(s) : a.map((x, k) => `<div style="${k ? 'margin-top:26px;' : ''}${k === a.length - 1 ? 'padding-left:24px;border-left:3px solid var(--acc);' : ''}">${br(x)}</div>`).join(''); };   // 2026-12-01 사용자: 설명이 한 덩어리라 구분이 없음
 const br = s => esc(s).replace(/\[\[([\s\S]+?)\]\]/g, '<em>$1</em>').replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 const src = p => !p ? '' : /^(https?|file|data):/.test(p) ? p : pathToFileURL(resolve(here, '..', p)).href;
 const RISK = '*모든 거래에는 손실 위험이 있으며, 관련 이용약관이 적용됩니다.';
@@ -193,9 +194,9 @@ const T = {
     <div class="a" style="left:80px;right:80px;bottom:${p.bottom || 150}px"><div class="ctl">${br(p.title)}</div>${p.sub ? `<div class="csub" style="margin-top:34px">${br(p.sub)}</div>` : ''}</div>`); },
   // cover.3 사진 표지 B (2026-11-27 사용자 확정 · 발행본 '나스닥 6.5% 급등' 틀 = v7 표지 C) { photo, pos, meta, title1, title2, sub }
   'cover.3': (r, i, p) => { const M = (p.theme || r.theme), sh = M === 'light' ? '247,250,251' : M === 'mid' ? '74,86,110' : '5,6,10'; return page(r, i, p, `${IMG(p.photo, 'inset:0;width:1080px;height:1350px', p.pos || '50% 35%')}
-    <div class="a" style="inset:0;background:linear-gradient(180deg,rgba(${sh},.5) 0%,rgba(${sh},0) 18%,rgba(${sh},0) 30%,rgba(${sh},.9) 52%,rgba(${sh},.98) 100%)"></div>
+    <div class="a" style="inset:0;background:linear-gradient(180deg,rgba(${sh},.5) 0%,rgba(${sh},0) 18%,rgba(${sh},0) 40%,rgba(${sh},.9) 62%,rgba(${sh},.98) 100%)"></div>
     <div class="a" style="left:80px;top:64px;width:190px">${LOGO.replace('<svg', '<svg style="width:190px;height:auto;display:block"')}</div>
-    <div class="a" style="left:60px;right:60px;top:${p.top || 710}px;text-align:center">
+    <div class="a" style="left:60px;right:60px;${p.top ? 'top:' + p.top + 'px' : 'bottom:200px'};text-align:center">   <!-- 2026-12-01 사용자: 서브 카피 아래 공백 → 아래 기준 -->
       ${p.meta ? `<div style="font-size:26px;font-weight:700;letter-spacing:.04em;color:var(--fg);opacity:.75">${esc(p.meta)}</div>` : ''}
       <div data-fitw="44" style="margin-top:26px;font-size:62px;font-weight:500;letter-spacing:-.03em;line-height:1.2;color:var(--fg);opacity:.92;white-space:nowrap">${esc(p.title1 || '')}</div>
       <div data-fitw="60" style="margin-top:4px;font-size:104px;font-weight:700;letter-spacing:-.04em;line-height:1.18;white-space:nowrap"><span style="background:linear-gradient(90deg,${M === 'light' ? '#0E2D6C 0%,#3A6FCF' : M === 'mid' ? '#fff 0%,#B4CBF5' : '#fff 0%,#8FB0EA'} 100%);-webkit-background-clip:text;background-clip:text;color:transparent">${esc(p.title2 || '')}</span></div>
@@ -234,7 +235,7 @@ const T = {
     ${IMG(p.photo, `left:80px;width:920px;top:${p.photoTop || 700}px;height:${p.photoH || 400}px;border-radius:24px`, p.pos)}${SRC(p)}`),
   'ex.2': (r, i, p) => page(r, i, p, `${IMG(p.photo, `left:0;top:0;width:1080px;height:${(p.photoH || 620) + 160}px;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 38%,rgba(0,0,0,.35) 64%,transparent 86%)`, p.pos)}${LG()}
     ${HEAD(p, (p.photoH || 620) - 40, 84)}
-    ${p.body ? `<div class="a sub" style="left:80px;right:80px;top:${p.bodyTop || (p.photoH || 620) + 300}px;font-size:30px;line-height:1.75;color:var(--fg)">${br(p.body)}</div>` : ''}${SRC(p)}`),
+    ${p.body ? `<div class="a sub" style="left:80px;right:80px;top:${p.bodyTop || (p.photoH || 620) + 290}px;font-size:30px;line-height:1.65;color:var(--fg)">${PARA(p.body)}</div>` : ''}${SRC(p)}`),
   'ex.3': (r, i, p) => page(r, i, p, `${IMG(p.photo, 'left:0;top:0;width:470px;height:1350px', p.pos)}${LG(540)}
     <div class="a" style="left:540px;right:70px;top:${p.top || (230)}px">${p.no ? `<div class="en" style="font-size:30px;font-weight:700;color:var(--acc)">${esc(p.no)}</div>` : LABEL(p)}<div class="ttl" style="font-size:${p.size || 84}px;margin-top:20px">${br(p.title)}</div>
       ${p.body ? `<div class="sub" style="margin-top:34px;font-size:30px;line-height:1.6;color:var(--fg)">${br(p.body)}</div>` : ''}

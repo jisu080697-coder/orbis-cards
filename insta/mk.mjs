@@ -18,6 +18,8 @@ const S = v => String(v == null ? '' : v);
 // 강조 낱말(hl)을 [[ ]]로 · 이미 [[ ]]가 있으면 그대로
 const mark = (t, hl) => { t = S(t); if (/\[\[/.test(t)) return t; for (const h of [].concat(hl || [])) { const w = S(h).trim(); if (w && t.indexOf(w) >= 0) return t.replace(w, '[[' + w + ']]'); } const L = t.split('\n'); return L.length > 1 ? L.slice(0, -1).join('\n') + '\n[[' + L[L.length - 1] + ']]' : t; };
 const pctS = v => { const n = Number(v); return isNaN(n) ? S(v) : (n > 0 ? '+' : n < 0 ? '-' : '') + Math.abs(n).toFixed(1) + '%'; };
+// 설명 글 문단 나누기 (2026-12-01): 4문장 이상이면 첫 문장(개념) / 가운데(예시·원리) / 마지막 문장(이번 뉴스)
+const paras = t => { const ss = (S(t).match(/[\s\S]*?[.!?](?=\s|$)/g) || []).map(x => x.trim()).filter(Boolean); return ss.length >= 4 ? [ss[0], ss.slice(1, -1).join(' '), ss[ss.length - 1]].join('\n\n') : S(t); };
 const one = t => S(t).replace(/\s*\n\s*/g, ' ').trim();
 const lastPct = t => (S(t).match(/[+\-−]?\d+(?:\.\d+)?%/g) || []).pop() || '';
 
@@ -65,7 +67,7 @@ const CONV = {
     'move.1': d => ({ label: d.label, title: d.title, rows: d.rows.map(x => [x[0], x[2], pctS(x[1])]), src: d.cmp }),
   },
   explain: {
-    'ex.2': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo, pos: '50% 12%' }),   // 2026-12-01 사용자: 3장 국기 위가 잘림 → 사진 위쪽을 보이게
+    'ex.2': d => ({ label: d.label, title: d.title, body: paras(d.text), photo: d.photo, pos: '50% 12%' }),   // 2026-12-01 사용자: 3장 국기 위가 잘림 → 사진 위쪽을 보이게
     'ex.1': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
     'ex.4': d => ({ label: d.label, title: d.title, body: d.text, photo: d.photo }),
     'tip.1': d => { const ss = d.text.match(/[\s\S]*?[.!?](?=\s|$)/g) || [d.text]; return { label: d.label, title: d.title, body: ss.length > 1 ? ss[0].trim() : '', tip: (ss.length > 1 ? ss.slice(1).join(' ') : d.text).trim(), tipLabel: '핵심 정리' }; },   // 사진 없을 때 (표지 사진 다시 안 씀)
