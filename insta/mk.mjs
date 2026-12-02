@@ -27,7 +27,7 @@ function slots(r) {
   const k = r.k || {}, w = r.why || {}, t = r.trio || {}, pe = r.peers || {}, w5 = r.watch5 || {};
   const photo = r.cover || w.photo2 || w.photo || (r.end || {}).photo || '';
   const out = {
-    cover: { title1: S(r.title1), title2: S(r.title2), title: S(r.title1) + '\n[[' + S(r.title2) + ']]', sub: S(r.sub), tag: S(r.tag || '미국 증시'), date: S(r.date), photo },
+    cover: { topic: S(r.topic).trim() || S(k.idx).split(/\s*·\s*/)[0].trim() || S(r.tag || '').split(/\s*·\s*/).pop(),   /* 2026-12-02 사용자: 위 제목형·분할형 표지 오른쪽 위는 분류 말고 주제 이름 */ title1: S(r.title1), title2: S(r.title2), title: S(r.title1) + '\n[[' + S(r.title2) + ']]', sub: S(r.sub), tag: S(r.tag || '미국 증시'), date: S(r.date), photo },
     k: { label: S(k.tagB || k.tagA || '주가'), title: mark(k.title, k.hl), points: k.points || [], up: !!k.up, close: S(k.close), ext: S(k.ext), text: one(k.text), idx: S(k.idx) || S((k.quoteHl || [])[0]).replace(/\s*[+\-−]?\d+(?:\.\d+)?%\s*$/, '').trim(), pctFull: S(k.pctFull), csrc: S(k.src),   /* 2026-11-30 사용자: 예전 좁은 틀용 줄바꿈이 넓은 틀에서 어색 → 한 문단으로 */ quote: S(k.quote), pct: lastPct((k.quoteHl || [])[0]) || lastPct(k.title) || lastPct(r.sub) },
     why: { label: S(w.tagB || w.tagA || '이유'), title: mark(w.title, w.hl), items: (w.reasons || []).slice(0, 3).map(x => [S(x[0]), S(x[1])]) },
     trio: { label: S(t.tagB || t.tagA || '세 종목 흐름'), title: mark(t.title, t.hl), rows: (t.rows || []).slice(0, 3).map(x => [S(x[0]), S(x[1]), Number(x[2]), S(x[4])]) },
@@ -44,8 +44,8 @@ const CONV = {
     'cover.1': d => ({ obj: d.photo, pos: '75% 50%', pills: [d.tag, d.date].filter(Boolean), title: d.title, sub: d.sub, cta: '오늘 시장 살펴보기' }),
     'cover.2': d => ({ photo: d.photo, pos: '50% 35%', topic: d.tag, title: d.title, sub: d.sub }),
     'cover.3': d => ({ photo: d.photo, pos: '50% 35%', meta: [d.tag, d.date].filter(Boolean).join(' · '), title1: d.title1, title2: d.title2, sub: d.sub }),
-    'cover.4': d => ({ photo: d.photo, pos: '50% 60%', topic: d.tag, title1: d.title1, title2: d.title2, sub: d.sub }),
-    'cover.5': d => ({ photo: d.photo, pos: '50% 40%', topic: d.tag, title1: d.title1, title2: d.title2, sub: d.sub }),
+    'cover.4': d => ({ photo: d.photo, pos: '50% 60%', topic: d.topic, title1: d.title1, title2: d.title2, sub: d.sub }),
+    'cover.5': d => ({ photo: d.photo, pos: '50% 40%', topic: d.topic, title1: d.title1, title2: d.title2, sub: d.sub }),
   },
   k: {
     'line.1': d => ({ label: d.label, title: d.title, points: d.points, up: d.up, close: d.close, ext: d.ext, text: d.text, idx: d.idx, pct: d.pctFull || d.pct, csrc: d.csrc }),
