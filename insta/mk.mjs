@@ -5,7 +5,7 @@ import { kitPages } from './kit.mjs';
 
 // 칸마다 고를 수 있는 틀 (첫 번째가 기본값) · 스튜디오 화면도 이 목록을 씀 (backend Insta.gs MK_OPTS_와 같게 유지)
 export const MK_OPTS = {
-  cover: ['cover.2', 'cover.3', 'cover.1'],
+  cover: ['cover.2', 'cover.3', 'cover.1', 'cover.4', 'cover.5'],   // 2026-12-02: cover.4 위 제목형 · cover.5 분할형 (질문형 제목 날)
   k: ['line.1', 'num.1'],
   why: ['list.2', 'list.1', 'sum.1', 'step.3'],
   trio: ['perf.1', 'rank.1', 'move.1', 'list.1'],
@@ -44,6 +44,8 @@ const CONV = {
     'cover.1': d => ({ obj: d.photo, pos: '75% 50%', pills: [d.tag, d.date].filter(Boolean), title: d.title, sub: d.sub, cta: '오늘 시장 살펴보기' }),
     'cover.2': d => ({ photo: d.photo, pos: '50% 35%', topic: d.tag, title: d.title, sub: d.sub }),
     'cover.3': d => ({ photo: d.photo, pos: '50% 35%', meta: [d.tag, d.date].filter(Boolean).join(' · '), title1: d.title1, title2: d.title2, sub: d.sub }),
+    'cover.4': d => ({ photo: d.photo, pos: '50% 60%', topic: d.tag, title1: d.title1, title2: d.title2, sub: d.sub }),
+    'cover.5': d => ({ photo: d.photo, pos: '50% 40%', topic: d.tag, title1: d.title1, title2: d.title2, sub: d.sub }),
   },
   k: {
     'line.1': d => ({ label: d.label, title: d.title, points: d.points, up: d.up, close: d.close, ext: d.ext, text: d.text, idx: d.idx, pct: d.pctFull || d.pct, csrc: d.csrc }),

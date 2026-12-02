@@ -180,6 +180,9 @@ const PHONE = (ph, x, y, w, h) => `<div class="a" style="left:${x}px;top:${y}px;
     <div style="display:flex;justify-content:space-around;margin-top:12px;font-size:${w * .042}px;color:rgba(245,246,248,.6)">${(ph.bars || []).map(b => `<div style="width:${w * .24}px;text-align:center">${esc(b[0])}</div>`).join('')}</div></div></div>`;
 const maxOf = a => Math.max(...a.map(x => +x[1]));
 
+// 표지 위 줄: 왼쪽 로고 · 오른쪽 'MARKET NOTE | 주제' (cover.2와 같음) · 제목 한 줄이 넘치면 글자 줄이기 (2026-12-02 cover.4·5)
+const COVTOP = p => `<div class="a" style="left:80px;right:80px;top:62px;display:flex;justify-content:space-between;align-items:center"><div style="width:190px">${LOGO.replace('<svg', '<svg style="width:190px;height:auto;display:block"')}</div><div class="en" style="font-size:20px;letter-spacing:.2em;font-weight:400;color:var(--fg);opacity:.85">${esc(p.series || 'MARKET NOTE')}<span style="display:inline-block;width:1.5px;height:18px;background:currentColor;opacity:.35;margin:0 18px;vertical-align:-2px"></span><b style="letter-spacing:0;font-weight:600;font-family:'Wanted Sans Variable',sans-serif">${esc(p.topic || '')}</b></div></div>`;
+const FITX = `<script>document.fonts.ready.then(()=>document.querySelectorAll('[data-fitx]').forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>48){f-=2;e.style.fontSize=f+'px'}}))</script>`;
 const T = {
   // ── 표지 ──
   'cover.1': (r, i, p) => { const L = !dark(r, p); return page(r, i, p, `${IMG(p.obj, 'inset:0;width:1080px;height:1350px', p.pos || '75% 50%')}${SHADE('90deg', L)}${L ? '' : GLOW('0% 0%')}${BAND(r)}${LG()}
@@ -203,6 +206,27 @@ const T = {
       <div style="width:80px;height:5px;border-radius:3px;background:var(--acc);margin:34px auto 0"></div>
       ${p.sub ? `<div class="csub" style="margin-top:30px">${br(p.sub)}</div>` : ''}</div>
     <style>.risk{left:0!important;right:0;text-align:center}</style>`); },
+  // cover.4 위 제목형 (2026-12-02 사용자 확정 시안 ③ = cov_T3r1n) { photo, pos, topic, series, title1, title2, sub }
+  //   사진 꽉 + 위쪽 어둡게 · 로고 아래 왼쪽에 가는 첫 줄 + 굵은 둘째 줄(굵기 대비 + 글씨 그라데이션 · 2026-12-02 사용자 추가) + 숫자 한 줄 · 제목 위 칩 없음(오른쪽 위 주제와 겹침)
+  'cover.4': (r, i, p) => { const M = (p.theme || r.theme), sh = M === 'light' ? '247,250,251' : M === 'mid' ? '74,86,110' : '7,11,20'; return page(r, i, p, `${IMG(p.photo, 'inset:0;width:1080px;height:1350px', p.pos || '50% 60%')}
+    <div class="a" style="left:0;right:0;top:0;height:720px;background:linear-gradient(rgb(${sh}) 30%,rgba(${sh},.75) 65%,rgba(${sh},0))"></div>
+    <div class="a" style="left:0;right:0;bottom:0;height:200px;background:linear-gradient(rgba(${sh},0),rgba(${sh},.85))"></div>
+    ${COVTOP(p)}
+    <div class="a" style="left:80px;right:80px;top:200px">
+      <div data-fitx="1" style="font-size:104px;font-weight:300;line-height:1.14;letter-spacing:-.045em;white-space:nowrap;color:var(--fg);opacity:.85">${esc(p.title1 || '')}</div>
+      <div data-fitx="1" style="font-size:104px;font-weight:700;line-height:1.14;letter-spacing:-.045em;white-space:nowrap"><span style="background:linear-gradient(100deg,${M === 'light' ? '#0E2D6C 0%,#3A6FCF' : M === 'mid' ? '#fff 0%,#B4CBF5' : '#F2F5FA 0%,#B9CCEA 45%,#7FA3D8'} 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em">${esc(p.title2 || '')}</span></div>
+      ${p.sub ? `<div class="bal" style="margin-top:30px;font-size:28px;line-height:1.5;color:var(--fg);opacity:.75">${br(p.sub)}</div>` : ''}</div>${FITX}`); },
+  // cover.5 분할형 (2026-12-02 사용자 확정 시안 B) { photo, pos, topic, series, title1, title2, sub }
+  //   위 640px 짙은 띠에 질문형 큰 제목 + 숫자 한 줄 · 아래는 사진(경계 그라데이션) · 킥커·분류 칩 없음 · 강조는 글씨 그라데이션만 (색 박스 금지)
+  'cover.5': (r, i, p) => { const M = (p.theme || r.theme), sh = M === 'light' ? '247,250,251' : M === 'mid' ? '74,86,110' : '5,7,12'; return page(r, i, p, `<div class="a" style="left:0;right:0;top:0;height:640px;background:rgb(${sh})"></div>
+    ${IMG(p.photo, 'left:0;top:640px;width:1080px;height:710px', p.pos || '50% 40%')}
+    <div class="a" style="left:0;right:0;top:640px;height:140px;background:linear-gradient(rgb(${sh}),rgba(${sh},0))"></div>
+    <div class="a" style="left:0;right:0;bottom:0;height:200px;background:linear-gradient(rgba(${sh},0),rgba(${sh},.92))"></div>
+    ${COVTOP(p)}
+    <div class="a" style="left:80px;right:80px;top:236px">
+      <div data-fitx="1" style="font-size:98px;font-weight:700;line-height:1.12;letter-spacing:-.045em;white-space:nowrap;color:var(--fg)">${esc(p.title1 || '')}</div>
+      <div data-fitx="1" style="font-size:98px;font-weight:700;line-height:1.12;letter-spacing:-.045em;white-space:nowrap"><span style="background:linear-gradient(100deg,${M === 'light' ? '#0E2D6C 0%,#3A6FCF' : M === 'mid' ? '#fff 0%,#B4CBF5' : '#F2F5FA 0%,#B9CCEA 45%,#7FA3D8'} 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em">${esc(p.title2 || '')}</span></div>
+      ${p.sub ? `<div class="bal" style="margin-top:34px;font-size:30px;line-height:1.5;color:var(--fg);opacity:.7">${br(p.sub)}</div>` : ''}</div>${FITX}`); },
   // ── 표 ──
   'table.1': (r, i, p) => page(r, i, p, `${dark(r, p) ? GLOW('100% 0%') : ''}${LG()}${HEAD(p, 190, 84)}
     <div class="a card" data-noscale="1" style="left:80px;right:80px;top:${p.tableTop || 520}px;padding:40px 44px 18px"><table class="tb"><tr>${(p.head || []).map((h, k) => `<th style="${k ? 'text-align:right' : ''}">${esc(h)}</th>`).join('')}</tr>
