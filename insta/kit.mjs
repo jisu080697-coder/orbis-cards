@@ -147,7 +147,7 @@ const BG_DEF = {
   m: { 'cover.1': 'top', 'cover.2': 'top', 'cover.3': 'low', 'table.1': 'top', 'table.2': 'grid', 'table.3': 'side', 'bar.1': 'low', 'bar.2': 'ring', 'bar.3': 'deep', 'ex.1': 'side', 'num.1': 'deep', 'num.2': 'grid', 'num.3': 'mark', 'list.1': 'ring', 'list.2': 'top', 'list.3': 'grid', 'step.1': 'low', 'step.2': 'side', 'step.3': 'deep', 'quote.1': 'mark', 'qa.1': 'top', 'qa.2': 'side', 'cal.1': 'grid', 'cal.2': 'low', 'term.1': 'ring', 'term.2': 'deep', 'ratio.1': 'low', 'ratio.2': 'mark', 'end.1': 'deep', 'end.2': 'top', 'end.3': 'mark', 'sum.1': 'top', 'rank.1': 'ring', 'news.1': 'grid', 'tip.1': 'side', 'pc.1': 'low', 'ox.1': 'deep', 'quiz.1': 'top', 'econ.1': 'grid', 'move.1': 'side', 'flow.1': 'ring', 'col.1': 'top', 'notice.1': 'mark' }
 };
 // 2026-11-27 사용자가 고른 배경만 · 글마다(r.id·날짜로 시작점) 장마다 돌려 씀 → 매번 같은 배경 안 나옴 · p.bg = 'n:키'로 지정 가능
-const NB_PICK = { d: ['ir', 'rim', 'arcs', 'dots'], m: ['glow', 'haze', 'side'], l: ['plain', 'tint', 'band'] };
+const NB_PICK = { d: ['ir', 'rim', 'dots'],   /* 2026-12-02 사용자: 오른쪽 아래 원 여러 개(arcs) 배경 빼기 */ m: ['glow', 'haze', 'side'], l: ['plain', 'tint', 'band'] };
 const nbSeed = r => { const t = String(r.id || r.date || r.series || ''); let h = 0; for (let k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) >>> 0; return h; };
 const bgOf = (r, p, i) => { const m = MK ? 'm' : (p.theme || r.theme) === 'light' ? 'l' : 'd';
   { const L = NB_PICK[m], k = String(p.bg || '').startsWith('n:') && NB[m][p.bg.slice(2)] ? p.bg.slice(2) : L[(nbSeed(r) + (i || 0)) % L.length]; return { k: 'n:' + k, html: NB[m][k]() }; }
