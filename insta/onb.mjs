@@ -145,7 +145,7 @@ const T = {
     <div class="ttl" style="font-size:76px;margin-top:22px">${br(p.title)}</div>
     <div class="steps" style="margin-top:56px">${(p.items || []).map(x => `<div><span class="ck">${CHECK}</span>${esc(x)}</div>`).join('')}</div></div>`,
   // 5 비교: 큰 영문 두 단어 · 두 칸 비교 (장면 = 아래쪽)
-  compare: p => `<div class="a" style="left:80px;top:250px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
+  compare: p => `<div class="a" style="left:80px;top:${p.ttop || 250}px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
     ${p.title ? `<div class="ttl" style="font-size:76px;margin-top:22px">${br(p.title)}</div>` : `<div class="ttl en" style="font-size:${(p.cols || []).map(c => c.name).join('').length > 12 ? 92 : 118}px;font-weight:600;letter-spacing:-.04em;margin-top:18px">${(p.cols || []).map(c => esc(c.name)).join('<span style="font-weight:300;color:rgba(245,246,248,.4);margin:0 28px">/</span>')}</div>`}
     ${p.sub ? `<div class="sub" style="margin-top:18px">${br(p.sub)}</div>` : ''}
     <div class="cols" style="margin-top:64px">${(p.cols || []).map(c => `<div><h4>${esc(c.name)}</h4>${(c.items || []).map(x => `<p><i class="dash"></i>${esc(x)}</p>`).join('')}</div>`).join('')}</div></div>`,
@@ -215,6 +215,46 @@ const T = {
     <div class="sum" style="margin-top:50px;width:660px">${(p.items || []).map((x, k) => `<div><em>${String(k + 1).padStart(2, '0')}</em><div><b>${esc(x[0])}</b><span>${esc(x[1] || '')}</span></div></div>`).join('')}</div>
     ${p.next ? `<div class="nx">${esc(p.next)}<i></i></div>` : ''}</div>`,
 };
+// 3편 계좌 한 장 (2026-12-03): 큰 계좌 이름 · 한 줄 설명 · 숫자 3줄 (왼쪽) · 카드 이미지는 scene(오른쪽)
+// p.name · p.tag(한 줄) · p.stats=[[값, 단위, 이름]] · p.note(아래 작은 줄)
+T.acct = p => `<div class="a" style="left:80px;top:${p.ttop || 220}px;width:${p.w || 600}px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
+  <div class="huge en" style="font-size:${p.nameSize || 128}px;margin-top:18px;line-height:1">${esc(p.name)}</div>
+  ${p.tag ? `<div class="ttl" style="font-size:${p.tsize || 44}px;margin-top:30px;line-height:1.3">${br(p.tag)}</div>` : ''}
+  <div style="margin-top:${p.gap || 64}px">${(p.stats || []).map(s => `<div style="padding:22px 0 20px;border-top:1px solid rgba(245,246,248,.16)"><span style="display:block;font-size:22px;color:rgba(245,246,248,.55)">${esc(s[2] || '')}</span><b class="en" style="display:block;margin-top:6px;font-size:56px;font-weight:600;letter-spacing:-.02em;line-height:1.05">${esc(s[0])}<small style="font-size:26px;font-weight:500;margin-left:10px;color:rgba(245,246,248,.7)">${esc(s[1] || '')}</small></b></div>`).join('')}</div>
+  ${p.note ? `<div class="sub" style="margin-top:20px;font-size:23px">${br(p.note)}</div>` : ''}</div>`;
+// 3편 계좌 한 장 v2 (2026-12-03 사용자: "제일 강조할 것만 강조"): 이름·한 줄 → 주인공 숫자 하나 크게 → 나머지 조건은 아래 가로 줄
+// p.hero=[값, 단위, 설명] · p.minor=[[이름, 값]]
+T.acct2 = p => `<div class="a" style="left:${p.tx || 80}px;top:${p.ttop || 220}px;width:640px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
+  <div class="ttl en" style="font-size:${p.nameSize || 96}px;font-weight:600;letter-spacing:-.03em;margin-top:16px;line-height:1">${esc(p.name)}</div>
+  ${p.tag ? `<div class="sub" style="margin-top:${p.tg || 22}px;font-size:${p.ts || 30}px;line-height:1.45;color:rgba(245,246,248,.78)">${br(p.tag)}</div>` : ''}</div>
+  ${p.spec ? `<div class="a" style="left:${p.tx || 80}px;top:${p.htop || 520}px;width:${p.sw || 620}px;box-sizing:border-box;display:grid;grid-template-columns:repeat(${p.spec.length},1fr);border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px)">${p.spec.map((x, k) => `<div style="padding:${p.sp || '30px 26px'};${k ? 'border-left:1px solid rgba(255,255,255,.1)' : ''}"><span style="display:block;font-size:${p.sl || 21}px;color:${x[3] ? '#8DC0DD' : 'rgba(245,246,248,.5)'}">${esc(x[0])}</span><b class="en" style="display:block;margin-top:12px;font-size:${x[3] ? (p.svHi || 46) : (p.sv || 36)}px;font-weight:600;letter-spacing:-.02em;line-height:1.05;color:${x[3] ? '#FFFFFF' : 'rgba(245,246,248,.78)'}">${esc(x[1])}</b>${x[2] ? `<small style="display:block;margin-top:8px;font-size:19px;color:rgba(245,246,248,.5)">${esc(x[2])}</small>` : ''}</div>`).join('')}</div>` : ''}
+  ${p.hero ? `<div class="a" style="left:${(p.tx || 80) - 14}px;top:${p.htop || 600}px;width:760px"><div class="huge" style="font-size:${p.heroSize || 260}px;line-height:.9">${esc(p.hero[0])}<span style="font-size:${p.heroUnit || 60}px;letter-spacing:-.01em;margin-left:14px">${esc(p.hero[1] || '')}</span></div>
+  <div style="margin:22px 0 0 14px;font-size:30px;font-weight:600;color:#F2F4F7">${esc(p.hero[2] || '')}</div></div>` : ''}
+  ${p.fits ? `<div class="a" style="left:${p.tx || 80}px;top:${p.ftop || 860}px;width:620px">${p.fitsTitle ? `<div style="font-size:${p.ft || 22}px;color:#8DC0DD;margin-bottom:${p.fg || 14}px">${esc(p.fitsTitle)}</div>` : ''}${p.fits.map(f => `<div style="display:flex;align-items:center;gap:16px;padding:${p.fp || 9}px 0;font-size:${p.ff || 27}px;color:#F2F4F7"><i style="flex:none;width:30px;height:30px;border-radius:50%;background:rgba(141,192,221,.18);border:1px solid rgba(141,192,221,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CFE3F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>${esc(f)}</div>`).join('')}</div>` : ''}
+  ${(p.minor || []).length ? `<div class="a" style="left:${p.tx || 80}px;width:${p.mw || 600}px;bottom:150px;display:grid;grid-template-columns:repeat(${(p.minor || []).length},1fr);border-top:1px solid rgba(245,246,248,.2)">${(p.minor || []).map(m => `<div style="padding-top:22px"><span style="display:block;font-size:22px;color:rgba(245,246,248,.55)">${esc(m[0])}</span><b class="en" style="display:block;margin-top:8px;font-size:34px;font-weight:600">${esc(m[1])}</b></div>`).join('')}</div>` : ''}`;
+// 3편 2장 유형 설명 (2026-12-03): blocks=[{ en:'01 — SPREAD BASED', name, desc, accts }] · foot(아래 공통 줄)
+T.types = p => `${hdr(p)}<div class="a" style="left:80px;top:${p.top || 560}px;width:920px">${(p.blocks || []).map(b => `<div style="padding:34px 0 32px;border-top:1px solid rgba(245,246,248,.16)">
+    <div class="en" style="font-size:19px;letter-spacing:.16em;color:#8DC0DD">${esc(b.en || '')}</div>
+    <div style="margin-top:12px;font-size:46px;font-weight:600;letter-spacing:-.02em">${esc(b.name)}</div>
+    <div style="margin-top:14px;font-size:27px;line-height:1.5;color:rgba(245,246,248,.72)">${br(b.desc || '')}</div>
+    <div class="en" style="margin-top:16px;font-size:25px;font-weight:600;color:#F2F4F7">${esc(b.accts || '')}</div></div>`).join('')}
+  ${p.foot ? `<div style="padding-top:26px;border-top:1px solid rgba(245,246,248,.16);font-size:23px;color:rgba(245,246,248,.55)">${esc(p.foot)}</div>` : ''}</div>`;
+// 3편 2장 선택 가이드 (2026-12-03 · 다른 브로커 '어떤 계좌가 맞을까' 흐름도 참고): q(맨 위 질문) · paths=[{ when, desc, acct, sub }] · foot
+T.guide = p => { const n = (p.paths || []).length, W = 920, cw = (W - (n - 1) * 20) / n, top = p.top || 560, qy = top, py = top + 190;
+  return `${hdr(p)}<div class="a" style="left:${80 + W / 2 - 210}px;top:${qy}px;width:420px;padding:22px 0;text-align:center;border-radius:100px;background:rgba(255,255,255,.07);border:1px solid rgba(157,184,232,.45);font-size:30px;font-weight:600">${esc(p.q || '')}</div>
+  <svg class="a" style="left:80px;top:${qy + 78}px" width="${W}" height="${py - qy - 78}"><path d="${(p.paths || []).map((_, k) => `M${W / 2} 0 V${(py - qy - 78) / 2} H${k * (cw + 20) + cw / 2} V${py - qy - 78}`).join(' ')}" fill="none" stroke="rgba(157,184,232,.45)" stroke-width="2"/></svg>
+  ${(p.paths || []).map((x, k) => `<div class="a" style="left:${80 + k * (cw + 20)}px;top:${py}px;width:${cw}px;height:${p.ph || 380}px;box-sizing:border-box;padding:30px 26px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column">
+    <b style="font-size:${p.wf || 30}px;font-weight:600;line-height:1.3;letter-spacing:-.02em">${br(x.when)}</b>
+    <span style="margin-top:16px;font-size:${p.df || 22}px;line-height:1.5;color:rgba(245,246,248,.62)">${br(x.desc || '')}</span>
+    <div style="margin-top:auto"><span class="en" style="display:inline-block;padding:12px 20px;border-radius:100px;background:#F2F4F7;color:#05070B;font-size:24px;font-weight:600">${esc(x.acct)}</span>${x.sub ? `<div style="margin-top:12px;font-size:20px;color:rgba(245,246,248,.55)">${esc(x.sub)}</div>` : ''}</div></div>`).join('')}
+  ${p.foot ? `<div class="a" style="left:80px;top:${py + (p.ph || 380) + 40}px;width:${W}px;font-size:24px;color:rgba(245,246,248,.7)">${esc(p.foot)}</div>` : ''}`; };
+// 3편 7장 비교표 (2026-12-03): cols=[계좌 이름 4] · rows=[[항목, 값1..4, 단위?]] · foot · next · panel=1 → 반투명 유리 판 안에
+T.cmp = p => `${hdr(p)}<div class="a" style="left:${p.panel ? 60 : 80}px;top:${p.top || 560}px;width:${p.panel ? 960 : 920}px${p.panel ? ';box-sizing:border-box;padding:30px 20px 26px;border-radius:30px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px)' : ''}">
+  <div style="display:grid;grid-template-columns:200px repeat(${(p.cols || []).length},1fr);align-items:end;padding-bottom:18px"><span></span>${(p.cols || []).map(c => `<b class="en" style="font-size:27px;font-weight:600;text-align:center">${esc(c)}</b>`).join('')}</div>
+  ${(p.rows || []).map(r => `<div style="display:grid;grid-template-columns:200px repeat(${(p.cols || []).length},1fr);align-items:center;padding:26px 0;border-top:1px solid rgba(245,246,248,.16)"><span style="font-size:23px;color:rgba(245,246,248,.6)">${esc(r[0])}</span>${r.slice(1, 1 + (p.cols || []).length).map(v => `<b class="en" style="text-align:center;font-size:${String(v).length > 6 ? 30 : 38}px;font-weight:600;letter-spacing:-.02em">${esc(v)}</b>`).join('')}</div>`).join('')}
+  ${p.note ? `<div style="padding-top:18px;border-top:1px solid rgba(245,246,248,.16);font-size:21px;color:rgba(245,246,248,.5)">${esc(p.note)}</div>` : ''}
+  ${p.foot ? `<div style="margin-top:44px;font-size:24px;color:rgba(245,246,248,.7)">${esc(p.foot)}</div>` : ''}
+  ${p.next ? `<div class="nx" style="margin-top:18px">${esc(p.next)}<i></i></div>` : ''}</div>`;
 // 글자 중심 시안 (2026-12-01): hero = 대표 코드 하나를 아주 크게 + 나머지 2열 · stack = 코드 여러 줄을 크게 쌓아 글자 자체가 그래픽
 T.hero = p => `${p.label ? `<div class="a lab" style="left:80px;top:200px">${esc(p.label)}</div>` : ''}
   <div class="a" style="left:72px;top:250px"><div class="huge" style="font-size:${p.numSize || 200}px">${esc(p.num)}</div>${p.cap ? `<div class="sub" style="margin:26px 0 0 8px">${br(p.cap)}</div>` : ''}</div>
