@@ -18,7 +18,7 @@ const INTER = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;6
 const LOGO = readFileSync(join(here, '..', 'templates', 'orbis-logo-white.svg'), 'utf8').replace(/<\?xml[^>]*>/, '').replace(/<style>[\s\S]*?<\/style>/, '').replace('<svg', '<svg class="olg"');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PARA = s => { const a = String(s || '').split(/\n{2,}/); return a.length < 2 ? br(s) : a.map((x, k) => `<div style="${k ? 'margin-top:22px;' : ''}${k === a.length - 1 ? 'padding-left:24px;border-left:3px solid var(--acc);' : ''}">${(x.match(/[\s\S]*?[.!?](?=\s|$)/g) || [x]).map(t => `<div class="bal">${br(t.trim())}</div>`).join('')}</div>`).join(''); };   // 2026-12-01 사용자: 설명이 한 덩어리라 구분이 없음 · 줄바꿈 예민 → 문장마다 새 줄 + 줄 길이 고르게
-const br = s => esc(s).replace(/(\S*\([^()<>]{1,14}\)\S*)/g, '<span style="white-space:nowrap">$1</span>').replace(/([가-힣A-Za-z0-9.]+\/[가-힣A-Za-z0-9.]+)/g, '<span style="white-space:nowrap">$1</span>').replace(/([가-힣]+당) (?=[\d.,]+[가-힣%])/g, '$1&nbsp;').replace(/\[\[([\s\S]+?)\]\]/g, '<em>$1</em>').replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+const br = s => esc(s).replace(/S&amp;P 500/g, '<span style="white-space:nowrap">S&amp;P 500</span>').replace(/(\S*\([^()<>]{1,14}\)\S*)/g, '<span style="white-space:nowrap">$1</span>').replace(/([가-힣A-Za-z0-9.]+\/[가-힣A-Za-z0-9.]+)/g, '<span style="white-space:nowrap">$1</span>').replace(/([가-힣]+당) (?=[\d.,]+[가-힣%])/g, '$1&nbsp;').replace(/\[\[([\s\S]+?)\]\]/g, '<em>$1</em>').replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 const src = p => !p ? '' : /^(https?|file|data):/.test(p) ? p : pathToFileURL(resolve(here, '..', p)).href;
 const RISK = '*모든 거래에는 손실 위험이 있으며, 관련 이용약관이 적용됩니다.';
 const ICONS = {
@@ -253,8 +253,8 @@ const T = {
     ${p.body ? `<div class="a sub" style="left:80px;right:80px;top:${p.bodyTop || (420)}px;font-size:32px;line-height:1.55;color:var(--fg)">${br(p.body)}</div>` : ''}
     ${IMG(p.photo, `left:80px;width:920px;top:${p.photoTop || 700}px;height:${p.photoH || 400}px;border-radius:24px`, p.pos)}${SRC(p)}`),
   'ex.2': (r, i, p) => page(r, i, p, `${IMG(p.photo, `left:0;top:0;width:1080px;height:${(p.photoH || 620) + 160}px;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 38%,rgba(0,0,0,.35) 64%,transparent 86%)`, p.pos)}${LG()}
-    ${HEAD(p, (p.photoH || 620) - 40, 84)}
-    ${p.body ? `<div class="a sub" style="left:80px;right:80px;top:${p.bodyTop || (p.photoH || 620) + 270}px;font-size:30px;line-height:1.65;color:var(--fg)">${PARA(p.body)}</div>` : ''}${SRC(p)}`),
+    <div class="a" data-head="1" style="left:80px;right:80px;bottom:${p.bottom || (p.src ? 190 : 160)}px">${LABEL(p)}<div class="ttl" style="font-size:${p.size || 80}px;margin-top:28px">${br(p.title)}</div>
+      ${p.body ? `<div class="sub" style="margin-top:44px;font-size:${p.bodySize || 35}px;line-height:1.6;color:var(--fg)">${PARA(p.body)}</div>` : ''}</div>${SRC(p)}`),   // 2026-12-04 사용자 "텍스트 크기·여백 구려" → 제목·본문 한 덩어리로 아래 맞춤 (제목-본문 사이 빈칸 없앰 · 본문 32→35)
   'ex.3': (r, i, p) => page(r, i, p, `${IMG(p.photo, 'left:0;top:0;width:470px;height:1350px', p.pos)}${LG(540)}
     <div class="a" style="left:540px;right:70px;top:${p.top || (230)}px">${p.no ? `<div class="en" style="font-size:30px;font-weight:700;color:var(--acc)">${esc(p.no)}</div>` : LABEL(p)}<div class="ttl" style="font-size:${p.size || 84}px;margin-top:20px">${br(p.title)}</div>
       ${p.body ? `<div class="sub" style="margin-top:34px;font-size:30px;line-height:1.6;color:var(--fg)">${br(p.body)}</div>` : ''}
@@ -330,13 +330,13 @@ Object.assign(T, {
       <div class="ttl" style="font-size:${p.size || 54}px;line-height:1.35;margin-top:36px">${br(p.text || '')}</div><div style="font-size:24px;color:var(--fg2);margin-top:30px">${esc(p.by || '')}</div></div>${SRC(p)}`),
   // ── 묻고 답하기 ──
   'qa.1': (r, i, p) => page(r, i, p, `${DECO(r, p, '0% 0%')}
-    <div class="a" style="left:80px;right:80px;top:${p.top || 220}px;display:grid;grid-template-columns:170px 1fr;column-gap:20px">
-      <div class="en" style="font-size:200px;font-weight:600;line-height:.8">Q</div><div class="ttl" style="font-size:${p.qSize || 54}px;line-height:1.3;padding-top:4px">${br(p.q || '')}</div>
-      <div style="grid-column:1/3;height:2px;background:var(--line);margin:56px 0"></div>
-      <div class="en" style="font-size:200px;font-weight:600;line-height:.8;color:var(--acc)">A</div><div style="font-size:${p.aSize || 32}px;line-height:1.6;padding-top:4px">${br(p.a || '')}</div></div>${SRC(p)}`),
+    <div class="a" style="left:80px;right:80px;top:${p.top || 340}px;display:grid;grid-template-columns:180px 1fr;column-gap:24px">
+      <div class="en" style="font-size:200px;font-weight:600;line-height:.8">Q</div><div class="ttl" style="font-size:${p.qSize || 62}px;line-height:1.3;padding-top:4px">${br(p.q || '')}</div>
+      <div style="grid-column:1/3;height:2px;background:var(--line);margin:64px 0"></div>
+      <div class="en" style="font-size:200px;font-weight:600;line-height:.8;color:var(--acc)">A</div><div style="font-size:${p.aSize || 38}px;line-height:1.5;padding-top:12px;font-weight:500">${String(p.a || '').split('\n').map((t, k) => `<div class="bal" style="${k ? 'margin-top:20px' : ''}">${br(t)}</div>`).join('')}</div></div>${SRC(p)}`),
   'qa.2': (r, i, p) => page(r, i, p, `${DECO(r, p, '100% 60%')}${HEAD(p, TOP(r, p), 64)}
-    <div class="a" style="left:80px;right:80px;top:${p.top || 500}px">${(p.items || []).map(x => `<div class="card" style="width:82%;padding:28px 32px;border-radius:30px 30px 30px 8px"><div style="font-size:20px;color:var(--fg3);font-weight:600">질문</div><div style="font-size:32px;font-weight:700;margin-top:8px;line-height:1.4">${br(x[0])}</div></div>
-      <div style="margin:18px 0 36px 160px;padding:30px 34px;border-radius:30px 30px 8px 30px;background:var(--blk,linear-gradient(150deg,#164492,#0E2D6C));color:var(--blkc,#fff)"><div style="font-size:20px;color:var(--blk2,rgba(255,255,255,.7));font-weight:600">답</div><div style="font-size:30px;line-height:1.55;margin-top:8px">${br(x[1])}</div></div>`).join('')}</div>${SRC(p)}`),
+    <div class="a" style="left:80px;right:80px;top:${p.top || 500}px">${(p.items || []).map(x => `<div class="card" style="width:82%;padding:28px 32px;border-radius:30px 30px 30px 8px"><div style="font-size:20px;color:var(--fg3);font-weight:600">질문</div><div style="font-size:35px;font-weight:700;margin-top:8px;line-height:1.4">${br(x[0])}</div></div>
+      <div style="margin:18px 0 36px 160px;padding:30px 34px;border-radius:30px 30px 8px 30px;background:var(--blk,linear-gradient(150deg,#164492,#0E2D6C));color:var(--blkc,#fff)"><div style="font-size:20px;color:var(--blk2,rgba(255,255,255,.7));font-weight:600">답</div><div style="font-size:33px;line-height:1.55;margin-top:8px">${br(x[1])}</div></div>`).join('')}</div>${SRC(p)}`),
   // ── 달력 ──
   'cal.1': (r, i, p) => page(r, i, p, `${DECO(r, p, '50% 100%')}${HEAD(p, TOP(r, p), 68)}
     <div class="a" style="left:80px;right:80px;top:${p.top || 560}px;display:grid;grid-template-columns:repeat(${(p.days || []).length || 7},1fr);gap:10px">${(p.days || []).map(d => `<div class="card" style="height:${p.h || 300}px;padding:26px 0;text-align:center;display:flex;flex-direction:column;align-items:center;${d[2] === 'on' ? 'background:var(--acc);color:var(--on);' : d[2] === 'off' ? 'border:2px solid var(--acc);' : 'opacity:.6;'}">
