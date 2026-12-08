@@ -217,7 +217,7 @@ const T = {
   //   위 640px 짙은 띠에 질문형 큰 제목 + 숫자 한 줄 · 아래는 사진(경계 그라데이션) · 킥커·분류 칩 없음 · 강조는 글씨 그라데이션만 (색 박스 금지)
   'cover.5': COV5 = (r, i, p) => { const M = (p.theme || r.theme), sh = M === 'light' ? '247,250,251' : M === 'mid' ? '74,86,110' : '5,7,12'; return page(r, i, p, `<div class="a" style="left:0;right:0;top:0;height:640px;background:rgb(${sh})"></div>
     ${IMG(p.photo, 'left:0;top:640px;width:1080px;height:710px', p.pos || '50% 40%')}
-    <div class="a" style="left:0;right:0;top:640px;height:140px;background:linear-gradient(rgb(${sh}),rgba(${sh},0))"></div>
+    <div class="a" style="left:0;right:0;top:640px;height:${p.fadeTop || 140}px;background:linear-gradient(rgb(${sh}),rgba(${sh},.6) 45%,rgba(${sh},0))"></div>
     <div class="a" style="left:0;right:0;bottom:0;height:200px;background:linear-gradient(rgba(${sh},0),rgba(${sh},.92))"></div>
     ${COVTOP(p)}
     <div class="a" style="left:80px;right:80px;top:236px">
