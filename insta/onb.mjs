@@ -313,7 +313,7 @@ const FOLLOW = p => `<div class="a" style="left:80px;top:${p.ftop || 600}px;widt
   <style>.flc svg *{fill:#164492!important}</style>`;
 T.endfollow = p => `${hdr(p)}${FOLLOW(p)}`;
 // 자유 배치 (2026-12-08 4편): 머리(hdr) + 요청에 적은 HTML 조각 · fol=1이면 팔로우 알약도
-T.raw = p => `${p.bg ? `<div class="a" style="inset:0;z-index:-1;background:${esc(p.bg)}"></div>` : ""}${p.title ? hdr(p) : ""}${p.html || ""}${p.fol ? FOLLOW(p) : ""}`;
+T.raw = p => `${p.bg ? `<div class="a" style="inset:0;z-index:-1;background:${esc(p.bg)}"></div>` : ""}${p.title ? hdr(p) : ""}${(p.html || "").replace(/\{\{src:([^}]+)\}\}/g, (m, x) => esc(src(x.trim())))}${p.fol ? FOLLOW(p) : ""}`;   // html 안 {{src:insta/assets/...}} = 렌더러 기준 그림 경로 (4편 실제 화면 · 2026-12-14)
 // 3편 7장 v3 (2026-12-07 사용자: 표 디자인 개선): 계좌별 세로 카드 4장 · labels=[항목 이름] · accts=[{ name, vals:[[값, 단위]] }] · note
 T.cmp2 = p => `${hdr(p)}<div class="a" style="left:80px;top:${p.top || 520}px;width:920px;display:grid;grid-template-columns:repeat(${(p.accts || []).length},1fr);gap:${p.gap || 16}px">${(p.accts || []).map(a => `<div style="box-sizing:border-box;padding:34px 24px 30px;border-radius:24px;background:linear-gradient(170deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 60%);border:1px solid rgba(255,255,255,.13)">
     <b class="en" style="display:block;font-size:${p.nf || 30}px;font-weight:600;letter-spacing:-.02em">${esc(a.name)}</b>
