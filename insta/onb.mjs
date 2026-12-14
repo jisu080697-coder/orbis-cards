@@ -98,7 +98,7 @@ const shell = (r, i, p, inner, shadeKind) => `<!doctype html><html lang="ko"><he
   ${shadeKind === 'none' ? '' : `<div class="${shadeKind === 'left' ? 'shadeL' : shadeKind === 'bottom' ? 'shadeB' : 'shade'}"></div>`}
   <div class="a lg">${r.theme === 'light' ? LOGO_C : LOGO}</div><div class="a pno">${String(i + 1).padStart(2, '0')} / ${String(r.pages.length).padStart(2, '0')}</div>
   ${inner}
-  ${p.risk || i === 0 || i === r.pages.length - 1 ? `<div class="a rb"></div><div class="a risk">${esc(r.risk || RISK)}</div>` : ''}
+  ${p.risk || i === 0 || i === r.pages.length - 1 ? `<div class="a rb"></div><div class="a risk"${r.riskfs ? ` style="right:80px;font-size:${r.riskfs}px;line-height:1.45;color:rgba(245,246,248,${r.riska || .6})"` : ''}>${r.riskfs ? br(r.risk || RISK) : esc(r.risk || RISK)}</div>` : ''}
   <script>window.addEventListener('load',()=>document.fonts.ready.then(()=>{document.body.dataset.ready='1'}))</script></body></html>`;
 
 // 공통 머리 (라벨 · 제목 · 소개) · 새 배치들이 같이 씀 (2026-11-30)
@@ -211,8 +211,8 @@ const T = {
     ${p.art ? `<div class="a" style="left:0;right:0;bottom:0;height:${p.artH || 420}px;z-index:-1"><img src="${esc(src(p.art))}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${p.artPos || '50% 50%'};-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 50%)"></div>` : ''}`,
   // 6 요약: 큰 번호 세 줄
   summary: p => `${p.art ? `<div class="a" style="left:0;right:0;bottom:0;height:${p.artH || 520}px"><img src="${esc(src(p.art))}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${p.artPos || '50% 40%'};-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 45%)"></div>` : ''}<div class="a" style="left:80px;top:250px">${p.label ? `<div class="lab">${esc(p.label)}</div>` : ''}
-    <div class="ttl" style="font-size:76px;margin-top:22px">${br(p.title)}</div>
-    <div class="sum" style="margin-top:50px;width:660px">${(p.items || []).map((x, k) => `<div><em>${String(k + 1).padStart(2, '0')}</em><div><b>${esc(x[0])}</b><span>${esc(x[1] || '')}</span></div></div>`).join('')}</div>
+    <div class="ttl" style="font-size:76px;margin-top:22px">${br(p.title)}</div>${p.sub ? `<div class="sub" style="margin-top:22px">${br(p.sub)}</div>` : ''}
+    <div class="sum" style="margin-top:${p.sub ? 44 : 50}px;width:${p.sw || 660}px">${(p.items || []).map((x, k) => `<div><em>${String(k + 1).padStart(2, '0')}</em><div><b>${esc(x[0])}</b><span>${esc(x[1] || '')}</span></div></div>`).join('')}</div>
     ${p.next ? `<div class="nx">${esc(p.next)}<i></i></div>` : ''}</div>`,
 };
 // 3편 계좌 한 장 (2026-12-03): 큰 계좌 이름 · 한 줄 설명 · 숫자 3줄 (왼쪽) · 카드 이미지는 scene(오른쪽)
@@ -282,12 +282,15 @@ T.endcta = p => `${hdr(p)}
 // 3편 7장 v4 (2026-12-07): 항목 이름은 왼쪽에 한 번만 · 계좌는 세로 카드 열 · 같은 항목은 같은 높이로 줄 맞춤 (요금제 비교표 꼴)
 T.cmp3 = p => { const L = p.lw || 150, n = (p.accts || []).length, H = p.rh || 150, HH = p.hh || 110;
   return `${hdr(p)}${p.glow ? `<div class="a" style="left:-100px;right:-100px;top:${(p.top || 520) - 120}px;height:${HH + H * (p.labels || []).length + 240}px;background:radial-gradient(50% 45% at 62% 45%,rgba(160,178,210,.13),rgba(160,178,210,0) 100%)"></div>` : ''}<div class="a" style="left:80px;top:${p.top || 520}px;width:920px;display:grid;grid-template-columns:${L}px repeat(${n},1fr);column-gap:${p.gap || 12}px">
-  <div style="padding-top:${HH}px">${(p.labels || []).map(l => `<div style="height:${H}px;display:flex;align-items:center;font-size:22px;line-height:1.35;color:rgba(245,246,248,.6)">${br(l)}</div>`).join('')}</div>
-  ${(p.accts || []).map(a => `<div style="position:relative;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 35%,rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.12);overflow:hidden${p.glow ? ';box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28)' : ''}">
+  <div style="padding-top:${HH}px">${(p.labels || []).map((l, k) => `<div style="height:${H}px;display:flex;align-items:center;font-size:${p.lfs || 22}px;line-height:1.35;color:rgba(245,246,248,${p.la || .6})${p.lr ? `;justify-content:flex-end;text-align:right;padding-right:6px;${k ? 'border-top:1px solid rgba(245,246,248,.08)' : ''}` : ''}">${br(l)}</div>`).join('')}</div>
+  ${(p.accts || []).map((a, ai) => `<div style="position:relative;border-radius:24px;background:${p.hi === ai ? 'linear-gradient(180deg,rgba(22,68,146,.42),rgba(22,68,146,.16) 40%,rgba(22,68,146,.08))' : 'linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 35%,rgba(255,255,255,.015))'};border:1px solid ${p.hi === ai ? 'rgba(127,151,196,.45)' : 'rgba(255,255,255,.12)'};overflow:hidden${p.glow ? ';box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28)' : ''}">
     ${p.glow ? '<i style="position:absolute;left:18%;right:18%;top:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0))"></i>' : ''}
     <div style="height:${HH}px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(245,246,248,.14)"><b class="en" style="font-size:${p.nf || 28}px;font-weight:600;letter-spacing:-.02em">${esc(a.name)}</b></div>
-    ${(a.vals || []).map((v, k) => `<div style="height:${H}px;display:flex;flex-direction:column;align-items:center;justify-content:center;${k ? 'border-top:1px solid rgba(245,246,248,.08)' : ''}"><b class="en" style="font-size:${String(v[0]).length > 5 ? (p.vfsL || 34) : (p.vfs || 46)}px;font-weight:600;letter-spacing:-.02em;line-height:1">${esc(v[0])}</b>${v[1] ? `<small style="margin-top:10px;font-size:18px;color:rgba(245,246,248,.5)">${esc(v[1])}</small>` : ''}</div>`).join('')}</div>`).join('')}</div>
-  ${p.note ? `<div class="a" style="left:80px;top:${(p.top || 520) + HH + H * (p.labels || []).length + 40}px;width:920px;font-size:21px;color:rgba(245,246,248,.5)">${esc(p.note)}</div>` : ''}`; };
+    ${(a.vals || []).map((v, k) => `<div style="height:${H}px;display:flex;flex-direction:column;align-items:center;justify-content:center;${k ? 'border-top:1px solid rgba(245,246,248,.08)' : ''}"><b class="en" style="font-size:${(p.rowfit ? Math.max(...p.accts.map(x => String((x.vals[k] || [''])[0]).length)) : String(v[0]).length) > 5 ? (p.vfsL || 34) : (p.vfs || 46)}px;font-weight:600;letter-spacing:-.02em;line-height:1">${esc(v[0])}</b>${v[1] ? `<small style="margin-top:10px;font-size:18px;color:rgba(245,246,248,.5)">${esc(v[1])}</small>` : ''}</div>`).join('')}</div>`).join('')}</div>
+  ${p.note ? `<div class="a" style="left:80px;top:${(p.top || 520) + HH + H * (p.labels || []).length + 40}px;width:920px;font-size:21px;color:rgba(245,246,248,.5);line-height:1.5">${br(p.note)}</div>` : ''}`; };
+// lr=1: 줄 이름을 표 쪽으로 붙이고 옅은 줄 (2026-12-09 4편 검수) · r.riskfs/riska: 위험 고지 크기·밝기
+// lfs·la: 줄 이름 글자 크기·밝기 · hi=열 번호: 그 열만 남색 강조 (2026-12-14 4편)
+// rowfit=1: 같은 줄은 계좌끼리 같은 글자 크기 (2026-12-08 4편)
 // 3편 7장 안 B (2026-12-07): 계좌마다 가로 줄 한 장 · 항목 이름은 맨 위에 한 번 · labels · accts=[{ name, vals:[[값, 단위]] }]
 const GL = 'background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)';
 T.cmpRows = p => { const NW = p.nw || 250;
@@ -309,6 +312,8 @@ const FOLLOW = p => `<div class="a" style="left:80px;top:${p.ftop || 600}px;widt
   <span style="flex:none;padding:16px 30px;border-radius:999px;background:#F2F4F7;color:#05070B;font-size:24px;font-weight:600">팔로우</span></div>
   <style>.flc svg *{fill:#164492!important}</style>`;
 T.endfollow = p => `${hdr(p)}${FOLLOW(p)}`;
+// 자유 배치 (2026-12-08 4편): 머리(hdr) + 요청에 적은 HTML 조각 · fol=1이면 팔로우 알약도
+T.raw = p => `${p.bg ? `<div class="a" style="inset:0;z-index:-1;background:${esc(p.bg)}"></div>` : ""}${p.title ? hdr(p) : ""}${p.html || ""}${p.fol ? FOLLOW(p) : ""}`;
 // 3편 7장 v3 (2026-12-07 사용자: 표 디자인 개선): 계좌별 세로 카드 4장 · labels=[항목 이름] · accts=[{ name, vals:[[값, 단위]] }] · note
 T.cmp2 = p => `${hdr(p)}<div class="a" style="left:80px;top:${p.top || 520}px;width:920px;display:grid;grid-template-columns:repeat(${(p.accts || []).length},1fr);gap:${p.gap || 16}px">${(p.accts || []).map(a => `<div style="box-sizing:border-box;padding:34px 24px 30px;border-radius:24px;background:linear-gradient(170deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 60%);border:1px solid rgba(255,255,255,.13)">
     <b class="en" style="display:block;font-size:${p.nf || 30}px;font-weight:600;letter-spacing:-.02em">${esc(a.name)}</b>
