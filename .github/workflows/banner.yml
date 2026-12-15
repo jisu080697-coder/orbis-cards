@@ -1,0 +1,44 @@
+# 광고·블로그 배너 렌더링 (2026-12-15): 스튜디오 [배너] 메뉴(backend Banner.gs)가 요청 JSON을 보내면 16:9·1:1·9:16 JPG를 만들어 올림
+# 호출: { "event_type": "banner", "client_payload": { "req": { id, sizes, theme, title, titles, sub, cta, image } } }
+#       req.image = 저장소 안 그림 경로 (예: banner/bn20261215a/img_v123.jpg)
+# 결과: banner/{id}/b_16x9.jpg · b_1x1.jpg · b_9x16.jpg
+name: render-banner
+on:
+  repository_dispatch:
+    types: [banner]
+permissions:
+  contents: write
+concurrency:
+  group: banner-${{ github.event.client_payload.req.id || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  banner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: 렌더러 준비
+        run: npm ci
+      - name: 요청 저장
+        env:
+          REQ: ${{ toJson(github.event.client_payload.req) }}
+        run: printf '%s' "$REQ" > req.json
+      - name: 배너 렌더링
+        env:
+          CI: 'true'
+          PW_CHANNEL: chrome
+        run: |
+          ID="$(node -p "String(require('./req.json').id||'').replace(/[^A-Za-z0-9_-]/g,'')")"
+          test -n "$ID"
+          node insta/banner.mjs req.json "banner/$ID"
+      - name: 이미지 올리기
+        run: |
+          git config user.name "orbis-renderer"
+          git config user.email "renderer@users.noreply.github.com"
+          git add banner
+          git commit -m "banner $(node -p "require('./req.json').id")" || echo "변경 없음"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((i * 5)); done
