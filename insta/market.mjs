@@ -9,6 +9,7 @@ import { onbPages } from './onb.mjs';
 import { magPages } from './mag.mjs';
 import { mkPages } from './mk.mjs';   // 마켓 뉴스 → 카드 키트 (2026-11-30)
 import { kitPages } from './kit.mjs';   // 카드 키트 · 위클리 캘린더 (2026-11-27)
+import { autoFocus } from './autofocus.mjs';   // 사진 위치 자동 (2026-12-17)
 import { LINT } from './lint.mjs';   // 레이아웃 자동 점검 (2026-11-26)   // 시장 노트 잡지형 (2026-11-26 · ORBIS MARKET NOTE)   // 온보딩 카드 (2026-11-26 · 그림은 장면 이미지 자산, 글자는 HTML)
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -656,6 +657,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   for (const [i, html] of marketPages(r).entries()) {
     const tmp = join(out, '_p.html'); writeFileSync(tmp, html); await pg.goto(pathToFileURL(tmp).href, { waitUntil: 'networkidle' });   // 파일로 열어야 로컬 그림(file://)이 보임
     await pg.evaluate(() => document.fonts.ready); await pg.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 15000 }).catch(() => { });
+    try { const af = await autoFocus(pg); if (process.env.AF_LOG) console.log("af", i + 1, JSON.stringify(af)); } catch (e) { if (process.env.AF_LOG) console.log("af err", e.message); }
     await pg.screenshot({ path: join(out, `p${i + 1}.jpg`), type: 'jpeg', quality: 92 });
     try { (await pg.evaluate(LINT)).forEach(m => lint.push(`${i + 1}장 ${m}`)); } catch (e) { lint.push(`${i + 1}장 점검 실패: ${String(e.message || e).slice(0, 60)}`); }
   }
