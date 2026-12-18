@@ -715,17 +715,24 @@ Object.assign(T, {
 // wk.brief — 핵심 지표 설명 장 (일정·시간 / 지표 설명 / 체크 포인트 / 지난달 결과) · 오른쪽 위 작은 유리 아이콘
 // { obj, objCss, label, title, secs[[머리, 본문]], last[[이름, 값]] , lastHead }
 Object.assign(T, {
-  'wk.brief': (r, i, p) => page(r, i, p, `${WKM_CSS}<div class="a" data-bg="1" style="inset:0;background:${p.bgFill || 'linear-gradient(180deg,#707E9A 0%,#64728E 45%,#4E5A72 100%)'}"></div>
-    <div class="a" data-bg="1" style="inset:0;background:radial-gradient(60% 40% at 50% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 70%)"></div>
-    ${p.obj ? IMG(p.obj, p.objCss || 'right:20px;top:80px;width:380px;height:475px;-webkit-mask-image:radial-gradient(50% 50% at 50% 55%,#000 55%,transparent 100%)') : ''}
-    ${WKC_TOP(p)}
-    ${WKC_TITLE(p, p.top || 190)}
-    <div class="a" style="left:80px;right:80px;top:${p.bodyTop || 420}px;padding:12px 44px;border-radius:30px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12)">
-      ${(p.secs || []).map((x, k) => `<div style="padding:26px 0;${k ? 'border-top:1px solid rgba(255,255,255,.22)' : ''}"><div style="font-size:24px;font-weight:700;color:#DCE8FC">${esc(x[0])}</div><div style="font-size:30px;line-height:1.55;margin-top:10px;color:#fff">${br(x[1])}</div></div>`).join('')}
-      ${(p.last || []).length ? `<div style="padding:26px 0;border-top:1px solid rgba(255,255,255,.22)"><div style="font-size:24px;font-weight:700;color:#DCE8FC">${esc(p.lastHead || '지난달 결과')}</div>
+  // 2026-12-18 사용자 "배치가 어색" → "제목은 항상 같은 위치에 고정": 라벨+제목은 매주 같은 자리(2장 제목과 같은 top 210 · 가운데 정렬) · 상자만 제목 아래~출처 위 사이 세로 가운데 · 글씨 크기는 그대로(키우면 줄바꿈 깨짐)
+  'wk.brief': (r, i, p) => { const pd = (p.secs || []).length + ((p.last || []).length ? 1 : 0) >= 5 ? 19 : 26;   // 칸 5개 이상이면 칸 사이를 좁혀 제목·출처와 붙지 않게
+    const box = `<div style="padding:14px 48px;border-radius:30px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12)">
+      ${(p.secs || []).map((x, k) => { const bd = k ? 'border-top:1px solid rgba(255,255,255,.22)' : '', lab = `<div style="font-size:24px;font-weight:700;color:#DCE8FC">${esc(x[0])}</div>`;
+        // 2026-12-18 "본문 더 채워서": 일정·시간은 큰 시각 + 날짜 · 배열이면 알약(발표 때 볼 숫자)
+        const tm = k === 0 && typeof x[1] === 'string' && x[1].match(/^(.+?\)) (새벽|오전|오후|밤) (\d{1,2}:\d{2})(.*)$/);
+        if (tm) return `<div style="padding:${pd}px 0;${bd}">${lab}<div style="display:flex;align-items:baseline;gap:22px;margin-top:8px;color:#fff"><span style="font-size:30px;font-weight:600">${esc(tm[1])}</span><span style="font-size:30px;font-weight:600">${esc(tm[2])}</span><span class="en" style="font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1">${esc(tm[3])}</span><span style="font-size:24px;color:rgba(255,255,255,.75)">${esc(tm[4].replace(/^\s*·\s*/, ''))}</span></div></div>`;
+        if (Array.isArray(x[1])) return `<div style="padding:${pd}px 0;${bd}">${lab}<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">${x[1].map(c => `<span style="padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-size:26px;font-weight:600;color:#fff">${esc(c)}</span>`).join('')}</div></div>`;
+        return `<div style="padding:${pd}px 0;${bd}">${lab}<div style="font-size:30px;line-height:1.55;margin-top:10px;color:#fff">${br(x[1])}</div></div>`; }).join('')}
+      ${(p.last || []).length ? `<div style="padding:${pd}px 0;border-top:1px solid rgba(255,255,255,.22)"><div style="font-size:24px;font-weight:700;color:#DCE8FC">${esc(p.lastHead || '지난달 결과')}</div>
         <div style="display:grid;grid-template-columns:repeat(${p.last.length},1fr);gap:14px;margin-top:16px">${p.last.map(x => `<div style="padding:18px 10px;border-radius:20px;background:rgba(255,255,255,.14);text-align:center"><div class="en" style="font-size:40px;font-weight:700;letter-spacing:-.02em;color:#fff">${esc(x[1])}</div><div style="font-size:21px;margin-top:6px;color:rgba(255,255,255,.8)">${esc(x[0])}</div></div>`).join('')}</div></div>` : ''}
-    </div>
-    ${p.src ? `<div class="a" style="left:80px;right:80px;bottom:70px;text-align:center;font-size:19px;color:rgba(255,255,255,.62)">${br(p.src)}</div>` : ''}${WKM_RISK}`),
+    </div>`;
+    return page(r, i, p, `${WKM_CSS}<div class="a" data-bg="1" style="inset:0;background:${p.bgFill || 'linear-gradient(180deg,#707E9A 0%,#64728E 45%,#4E5A72 100%)'}"></div>
+    <div class="a" data-bg="1" style="inset:0;background:radial-gradient(60% 40% at 50% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 70%)"></div>
+    ${WKC_TOP(p)}
+    ${WKC_TITLE(Object.assign({}, p, { align: 'center' }), 210)}
+    <div class="a" style="left:80px;right:80px;top:440px;bottom:120px;display:flex;flex-direction:column;justify-content:center">${box}</div>
+    ${p.src ? `<div class="a" style="left:80px;right:80px;bottom:70px;text-align:center;font-size:19px;color:rgba(255,255,255,.62)">${br(p.src)}</div>` : ''}${WKM_RISK}`); },
 });
 
 const FIT_HEAD = new Set(['step.1','flow.1','table.1','table.2','table.3','bar.1','bar.2','bar.3','num.2','num.3','list.1','list.2','list.3','step.2','step.3','qa.2','cal.1','cal.2','term.1','term.2','ratio.1','ratio.2','sum.1','rank.1','news.1','tip.1','pc.1','ox.1','quiz.1','econ.1','move.1','notice.1']);
