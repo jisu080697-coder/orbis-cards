@@ -185,8 +185,8 @@ const maxOf = a => Math.max(...a.map(x => +x[1]));
 
 // 표지 제목 96px · 설명 32px 통일 (2026-12-02 사용자: 표지 크기 다 맞추기 · cover.3은 둘째 줄 96 + 첫 줄 작은 줄 유지)
 // 표지 위 줄: 왼쪽 로고 · 오른쪽 'MARKET NOTE | 주제' (cover.2와 같음) · 제목 한 줄이 넘치면 글자 줄이기 (2026-12-02 cover.4·5)
-// 2026-12-18 사용자 "표지 원래 구조 유지, 중간 여백만 개선": 제목 덩어리를 조금 내리고(236→276) 사진을 위로(640→580) · 부제와 사진 사이 검은 띠를 줄임
-const CV5_TT = 276, CV5_PT = 580;
+// 2026-12-18 사용자 "표지 원래 구조 유지, 중간 여백만 개선": 제목 위치는 그대로(236 · 사용자 "제목 위치는 옮기면 안 돼") · 사진만 위로(640→560) · 부제와 사진 사이 검은 띠를 줄임
+const CV5_TT = 236, CV5_PT = 560;
 const COVTOP = p => `<div class="a" style="left:80px;right:80px;top:62px;display:flex;justify-content:space-between;align-items:center"><div style="width:190px">${LOGO.replace('<svg', '<svg style="width:190px;height:auto;display:block"')}</div><div class="en" style="font-size:20px;letter-spacing:.2em;font-weight:400;color:var(--fg);opacity:.85">${esc(p.series || 'MARKET NOTE')}<span style="display:inline-block;width:1.5px;height:18px;background:currentColor;opacity:.35;margin:0 18px;vertical-align:-2px"></span><b style="letter-spacing:0;font-weight:600;font-family:'Wanted Sans Variable',sans-serif">${esc(p.topic || '')}</b></div></div>`;
 const FITX = `<script>document.fonts.ready.then(()=>document.querySelectorAll('[data-fitx]').forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>48){f-=2;e.style.fontSize=f+'px'}}))</script>`;
 let COV5;
