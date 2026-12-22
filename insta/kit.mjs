@@ -217,6 +217,8 @@ const T = {
   'cover.4': (r, i, p) => COV5(r, i, p),
   // cover.5 분할형 = 마켓 질문형 표지 하나로 정리 (2026-12-02 사용자: 위 띠 + 아래 사진 배경에 가는 첫 줄 + 굵은 그라데이션 둘째 줄) · cover.4도 같은 모습 { photo, pos, topic, series, title1, title2, sub }
   //   위 640px 짙은 띠에 질문형 큰 제목 + 숫자 한 줄 · 아래는 사진(경계 그라데이션) · 킥커·분류 칩 없음 · 강조는 글씨 그라데이션만 (색 박스 금지)
+  // cover.6 = cover.5와 같은 배치 · 제목 그라데이션 없이 단색 (2026-12-22 사용자: 그라데이션 있는 버전·없는 버전 두 가지로)
+  'cover.6': (r, i, p) => COV5(r, i, Object.assign({ fadeTop: 280 }, p, { plain: 1 })),
   'cover.5': COV5 = (r, i, p) => { const M = (p.theme || r.theme), sh = M === 'light' ? '247,250,251' : M === 'mid' ? '74,86,110' : '5,7,12'; return page(r, i, p, `<div class="a" style="left:0;right:0;top:0;height:${CV5_PT}px;background:rgb(${sh})"></div>
     ${IMG(p.photo, `left:0;top:${CV5_PT}px;width:1080px;height:${1350 - CV5_PT}px`, p.pos || '50% 40%')}
     <div class="a" style="left:0;right:0;top:${CV5_PT}px;height:${p.fadeTop || 300}px;background:linear-gradient(rgb(${sh}) 0%,rgba(${sh},.9) 14%,rgba(${sh},.72) 30%,rgba(${sh},.5) 46%,rgba(${sh},.3) 62%,rgba(${sh},.14) 78%,rgba(${sh},.04) 91%,rgba(${sh},0) 100%)"></div>
@@ -224,7 +226,7 @@ const T = {
     ${COVTOP(p)}
     <div class="a" style="left:80px;right:80px;top:${CV5_TT}px">
       <div data-fitx="1" style="font-size:96px;font-weight:300;line-height:1.16;letter-spacing:-.045em;white-space:nowrap;color:var(--fg);opacity:.85">${esc(p.title1 || '')}</div>
-      <div data-fitx="1" style="font-size:96px;font-weight:700;line-height:1.16;letter-spacing:-.045em;white-space:nowrap"><span style="background:linear-gradient(100deg,${M === 'light' ? '#0E2D6C 0%,#3A6FCF' : M === 'mid' ? '#fff 0%,#B4CBF5' : '#F2F5FA 0%,#B9CCEA 45%,#7FA3D8'} 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em">${esc(p.title2 || '')}</span></div>
+      <div data-fitx="1" style="font-size:96px;font-weight:700;line-height:1.16;letter-spacing:-.045em;white-space:nowrap"><span style="${p.plain ? 'color:var(--fg)' : `background:linear-gradient(100deg,${M === 'light' ? '#0E2D6C 0%,#3A6FCF' : M === 'mid' ? '#fff 0%,#B4CBF5' : '#F2F5FA 0%,#B9CCEA 45%,#7FA3D8'} 100%);-webkit-background-clip:text;background-clip:text;color:transparent`};padding-right:.04em">${esc(p.title2 || '')}</span></div>
       ${p.sub ? `<div class="bal" style="margin-top:34px;font-size:32px;line-height:1.5;color:var(--fg);opacity:.75">${br(p.sub)}</div>` : ''}</div>${FITX}`); },
   // ── 표 ──
   'table.1': (r, i, p) => page(r, i, p, `${dark(r, p) ? GLOW('100% 0%') : ''}${LG()}${HEAD(p, 190, 84)}
