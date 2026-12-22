@@ -190,6 +190,7 @@ const CV5_TT = 236, CV5_PT = 560;
 const COVTOP = p => `<div class="a" style="left:80px;right:80px;top:62px;display:flex;justify-content:space-between;align-items:center"><div style="width:190px">${LOGO.replace('<svg', '<svg style="width:190px;height:auto;display:block"')}</div><div class="en" style="font-size:20px;letter-spacing:.2em;font-weight:400;color:var(--fg);opacity:.85">${esc(p.series || 'MARKET NOTE')}<span style="display:inline-block;width:1.5px;height:18px;background:currentColor;opacity:.35;margin:0 18px;vertical-align:-2px"></span><b style="letter-spacing:0;font-weight:600;font-family:'Wanted Sans Variable',sans-serif">${esc(p.topic || '')}</b></div></div>`;
 const FITX = `<script>document.fonts.ready.then(()=>document.querySelectorAll('[data-fitx]').forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>48){f-=2;e.style.fontSize=f+'px'}}))</script>`;
 let COV5;
+const QFONT = { thin: '<style>.ttl{font-weight:300!important;letter-spacing:-.045em!important}.ttl em{font-weight:700!important}</style>' };   // 인용 장 글씨체: thin = 표지처럼 가는 글씨 + 굵은 강조
 const T = {
   // ── 표지 ──
   'cover.1': (r, i, p) => { const L = !dark(r, p); return page(r, i, p, `${IMG(p.obj, 'inset:0;width:1080px;height:1350px', p.pos || '75% 50%')}${SHADE('90deg', L)}${L ? '' : GLOW('0% 0%')}${BAND(r)}${LG()}
@@ -329,7 +330,8 @@ Object.assign(T, {
   'step.3': (r, i, p) => page(r, i, p, `${DECO(r, p, '100% 100%')}${HEAD(p, TOP(r, p), 68)}
     <div class="a" style="left:80px;right:80px;top:${p.top || 560}px;display:flex;align-items:stretch;gap:10px">${(p.items || []).map((x, k, a) => `<div class="card" style="flex:1;padding:34px 26px;min-height:${p.h || 400}px;display:flex;flex-direction:column;${k === a.length - 1 ? 'border:1.5px solid var(--acc)' : ''}"><div class="en" style="font-size:24px;font-weight:600;color:var(--acc)">STEP ${k + 1}</div><div style="font-size:32px;font-weight:700;margin-top:auto;line-height:1.3">${br(x[0])}</div><div style="font-size:24px;color:var(--fg2);margin-top:12px;line-height:1.45">${br(x[1] || '')}</div></div>${k < a.length - 1 ? `<div style="display:grid;place-items:center;color:var(--acc)">${ICON('arrow', 28, 2)}</div>` : ''}`).join('')}</div>${SRC(p)}`),
   // ── 인용 ──
-  'quote.1': (r, i, p) => page(r, i, p, `${DECO(r, p, '50% 50%')}
+  // font: 'thin' 가는 고딕 + 굵은 강조 (없으면 기본 고딕 · 2026-12-22 사용자: 인용 장 글씨체를 다른 카드 표지처럼)
+  'quote.1': (r, i, p) => page(r, i, p, `${QFONT[p.font] || ''}${DECO(r, p, '50% 50%')}
     <div class="a" style="left:110px;right:110px;top:${p.top || 380}px;text-align:center"><div class="en" style="font-size:180px;line-height:.6;color:var(--acc);font-weight:600">“</div>
       <div class="ttl" style="font-size:${p.size || 64}px;line-height:1.35;margin-top:40px">${br(p.text || '')}</div><div style="width:60px;height:2px;background:var(--acc);margin:40px auto 0"></div><div style="font-size:24px;color:var(--fg2);margin-top:26px">${esc(p.by || '')}</div></div>${SRC(p)}`),
   'quote.2': (r, i, p) => page(r, i, p, `${D(r, p) ? IMG(p.photo, 'inset:0;width:1080px;height:1350px', p.pos || '75% 40%') + SHADE('90deg', false) + LG() : IMG(p.photo, 'left:580px;top:80px;width:420px;height:1060px;border-radius:30px;box-shadow:0 24px 60px rgba(14,47,92,.18)', p.lpos || '80% 40%')}
