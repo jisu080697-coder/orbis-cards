@@ -5,7 +5,7 @@ import { kitPages } from './kit.mjs';
 
 // 칸마다 고를 수 있는 틀 (첫 번째가 기본값) · 스튜디오 화면도 이 목록을 씀 (backend Insta.gs MK_OPTS_와 같게 유지)
 export const MK_OPTS = {
-  cover: ['cover.2', 'cover.3', 'cover.1', 'cover.4', 'cover.5', 'cover.6'],   // 2026-12-02: cover.4 위 제목형 · cover.5 분할형 (질문형 제목 날)
+  cover: ['cover.2', 'cover.3', 'cover.1', 'cover.4', 'cover.5', 'cover.6', 'cover.7'],   // 2026-12-02: cover.4 위 제목형 · cover.5 분할형 (질문형 제목 날)
   k: ['line.1', 'num.1'],
   why: ['list.2', 'list.1', 'sum.1', 'step.3'],
   trio: ['perf.1', 'rank.1', 'move.1', 'list.1'],
@@ -47,6 +47,7 @@ const CONV = {
     'cover.4': d => ({ photo: d.photo, pos: '50% 60%', topic: d.topic, title1: d.title1, title2: d.title2, sub: d.sub }),
     'cover.5': d => ({ photo: d.photo, pos: '50% 40%', topic: d.topic, title1: d.title1, title2: d.title2, sub: d.sub }),
     'cover.6': d => ({ photo: d.photo, pos: '50% 40%', topic: d.topic, title1: d.title1, title2: d.title2, sub: d.sub }),   // cover.5 단색 제목 (2026-12-22)
+    'cover.7': d => ({ photo: d.photo, pos: '50% 50%', topic: d.topic, title1: d.title1, title2: d.title2, sub: d.sub }),   // 사진 위 · 아래 왼쪽 제목 (2026-12-23)
   },
   k: {
     'line.1': d => ({ label: d.label, title: d.title, points: d.points, up: d.up, close: d.close, ext: d.ext, text: d.text, idx: d.idx, pct: d.pctFull || d.pct, csrc: d.csrc }),

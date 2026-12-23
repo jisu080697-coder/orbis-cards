@@ -189,6 +189,16 @@ const maxOf = a => Math.max(...a.map(x => +x[1]));
 const CV5_TT = 236, CV5_PT = 560;
 const COVTOP = p => `<div class="a" style="left:80px;right:80px;top:62px;display:flex;justify-content:space-between;align-items:center"><div style="width:190px">${LOGO.replace('<svg', '<svg style="width:190px;height:auto;display:block"')}</div><div class="en" style="font-size:20px;letter-spacing:.2em;font-weight:400;color:var(--fg);opacity:.85">${esc(p.series || 'MARKET NOTE')}<span style="display:inline-block;width:1.5px;height:18px;background:currentColor;opacity:.35;margin:0 18px;vertical-align:-2px"></span><b style="letter-spacing:0;font-weight:600;font-family:'Wanted Sans Variable',sans-serif">${esc(p.topic || '')}</b></div></div>`;
 const FITX = `<script>document.fonts.ready.then(()=>document.querySelectorAll('[data-fitx]').forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>48){f-=2;e.style.fontSize=f+'px'}}))</script>`;
+// cover.7 하단 글자형 (p.low) : 사진 위 · 제목 아래 · p.center = 가운데 정렬
+const COV5LOW = (r, i, p, M, sh) => page(r, i, p, `<div class="a" style="inset:0;background:rgb(${sh})"></div>
+    ${IMG(p.photo, `left:0;top:0;width:1080px;height:${p.ph || 960}px`, p.pos || '50% 50%')}
+    <div class="a" style="left:0;right:0;top:0;height:330px;background:linear-gradient(rgba(${sh},.97) 0%,rgba(${sh},.93) 40%,rgba(${sh},.6) 66%,rgba(${sh},.22) 86%,rgba(${sh},0) 100%)"></div>
+    <div class="a" style="left:0;right:0;top:${(p.ph || 960) - 420}px;height:421px;background:linear-gradient(rgba(${sh},0) 0%,rgba(${sh},.05) 12%,rgba(${sh},.18) 28%,rgba(${sh},.4) 46%,rgba(${sh},.66) 64%,rgba(${sh},.88) 82%,rgb(${sh}) 100%)"></div>
+    ${COVTOP(p)}
+    <div class="a" style="left:80px;right:80px;bottom:150px${p.center ? ';text-align:center' : ''}">
+      <div data-fitx="1" style="font-size:96px;font-weight:300;line-height:1.16;letter-spacing:-.045em;white-space:nowrap;color:var(--fg);opacity:.85">${esc(p.title1 || '')}</div>
+      <div data-fitx="1" style="font-size:96px;font-weight:700;line-height:1.16;letter-spacing:-.045em;white-space:nowrap"><span style="${p.plain ? 'color:var(--acc)' : `background:linear-gradient(100deg,${M === 'light' ? '#0E2D6C 0%,#3A6FCF' : M === 'mid' ? '#fff 0%,#B4CBF5' : '#F2F5FA 0%,#B9CCEA 45%,#7FA3D8'} 100%);-webkit-background-clip:text;background-clip:text;color:transparent`};padding-right:.04em">${esc(p.title2 || '')}</span></div>
+      ${p.sub ? `<div class="bal" style="margin-top:30px;font-size:32px;line-height:1.5;color:var(--fg);opacity:.75">${br(p.sub)}</div>` : ''}</div>${p.center ? '<style>.risk{left:0!important;right:0;text-align:center}</style>' : ''}${FITX}`);
 let COV5;
 const QFONT = { thin: '<style>.ttl{font-weight:300!important;letter-spacing:-.045em!important}.ttl em{font-weight:700!important}</style>' };   // 인용 장 글씨체: thin = 표지처럼 가는 글씨 + 굵은 강조
 const T = {
@@ -220,12 +230,14 @@ const T = {
   //   위 640px 짙은 띠에 질문형 큰 제목 + 숫자 한 줄 · 아래는 사진(경계 그라데이션) · 킥커·분류 칩 없음 · 강조는 글씨 그라데이션만 (색 박스 금지)
   // cover.6 = cover.5와 같은 배치 · 제목 그라데이션 없이 둘째 줄만 강조색 단색(다크 #8FB0EA · cover.2와 같은 색) (2026-12-22 사용자: 그라데이션 있는 버전·없는 버전 두 가지로)
   'cover.6': (r, i, p) => COV5(r, i, Object.assign({ fadeTop: 280 }, p, { plain: 1 })),
-  'cover.5': COV5 = (r, i, p) => { const M = (p.theme || r.theme), sh = M === 'light' ? '247,250,251' : M === 'mid' ? '74,86,110' : '5,7,12'; return page(r, i, p, `<div class="a" style="left:0;right:0;top:0;height:${CV5_PT}px;background:rgb(${sh})"></div>
+  // cover.7 = 사진 위(960px) · 아래 왼쪽 제목(가는 첫 줄 + 굵은 그라데이션 둘째 줄) · p.center면 가운데 정렬 (2026-12-23 사용자: 글자 하단·왼쪽 정렬 확정)
+  'cover.7': (r, i, p) => COV5(r, i, Object.assign({}, p, { low: 1 })),
+  'cover.5': COV5 = (r, i, p) => { const M = (p.theme || r.theme), sh = M === 'light' ? '247,250,251' : M === 'mid' ? '74,86,110' : '5,7,12'; if (p.low) return COV5LOW(r, i, p, M, sh); return page(r, i, p, `<div class="a" style="left:0;right:0;top:0;height:${CV5_PT}px;background:rgb(${sh})"></div>
     ${IMG(p.photo, `left:0;top:${CV5_PT}px;width:1080px;height:${1350 - CV5_PT}px`, p.pos || '50% 40%')}
     <div class="a" style="left:0;right:0;top:${CV5_PT}px;height:${p.fadeTop || 300}px;background:linear-gradient(rgb(${sh}) 0%,rgba(${sh},.9) 14%,rgba(${sh},.72) 30%,rgba(${sh},.5) 46%,rgba(${sh},.3) 62%,rgba(${sh},.14) 78%,rgba(${sh},.04) 91%,rgba(${sh},0) 100%)"></div>
     <div class="a" style="left:0;right:0;bottom:0;height:200px;background:linear-gradient(rgba(${sh},0),rgba(${sh},.92))"></div>
     ${COVTOP(p)}
-    <div class="a" style="left:80px;right:80px;top:${CV5_TT}px">
+    <div class="a" style="left:80px;right:80px;top:${CV5_TT}px${p.center ? ';text-align:center' : ''}">
       <div data-fitx="1" style="font-size:96px;font-weight:300;line-height:1.16;letter-spacing:-.045em;white-space:nowrap;color:var(--fg);opacity:.85">${esc(p.title1 || '')}</div>
       <div data-fitx="1" style="font-size:96px;font-weight:700;line-height:1.16;letter-spacing:-.045em;white-space:nowrap"><span style="${p.plain ? 'color:var(--acc)' : `background:linear-gradient(100deg,${M === 'light' ? '#0E2D6C 0%,#3A6FCF' : M === 'mid' ? '#fff 0%,#B4CBF5' : '#F2F5FA 0%,#B9CCEA 45%,#7FA3D8'} 100%);-webkit-background-clip:text;background-clip:text;color:transparent`};padding-right:.04em">${esc(p.title2 || '')}</span></div>
       ${p.sub ? `<div class="bal" style="margin-top:34px;font-size:32px;line-height:1.5;color:var(--fg);opacity:.75">${br(p.sub)}</div>` : ''}</div>${FITX}`); },
