@@ -119,7 +119,7 @@ const SITES = {
 //   일러스트는 앱 스크립트가 Gemini 이미지로 만들어 저장소에 올림 (req.photo) · 없으면 브랜드 색 배경에 로고만
 const ORBIS_LOGO = (() => { try { return readFileSync(join(here, '..', 'templates', 'orbis-logo-white.svg'), 'utf8').replace(/<\?xml[^>]*>/, ''); } catch (e) { return ''; } })();
 // 로고 위치 (2026-11-18 사용자): 사이트 목록은 3:2로 가운데를 잘라 보여 줘서 좌우 100px씩 잘림 → 로고를 잘리는 선보다 40px 안쪽(왼쪽 140px)에
-// 경제뉴스 실사 사진 틀 (2026-11-18 사용자 시안): 아래쪽을 어둡게 깔고 왼쪽 아래 "International Live News" + 한 줄 설명 · 오른쪽 아래 로고 · 제목 글자 없음
+// 경제뉴스 실사 사진 틀 (2026-11-18 사용자 시안 · 2026-12-30 사용자 '너무 어두움' → 전체 덮개 없앰 · 아래 46%만 옅게): 아래쪽을 깔고 왼쪽 아래 "International Live News" + 한 줄 설명 · 오른쪽 아래 로고 · 제목 글자 없음
 // 좌우 120px 안쪽 = 사이트 목록(3:2로 좌우 100px 잘림)에서도 안 잘림
 // 블로그 교육자료도 같은 틀 · 글귀만 교육용 (2026-11-18 사용자)
 const BAND_TXT = { news: ['International Live News', "We've gathered the market news that matters right now, from central bank decisions to moves in currencies, commodities and indices."],
@@ -129,8 +129,8 @@ const orbisNews = (r, kind) => { const [bt, bd] = BAND_TXT[kind || 'news'];
   return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=block"><style>
     .f{background:#0b0d12}
     .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .dim{position:absolute;inset:0;background:rgba(5,6,10,.28)}
-    .sh{position:absolute;left:0;right:0;bottom:0;height:78%;background:linear-gradient(180deg,rgba(5,6,10,0) 0%,rgba(5,6,10,.6) 35%,rgba(5,6,10,.93) 66%,rgba(5,6,10,.99) 100%)}
+    .dim{position:absolute;inset:0;background:rgba(5,6,10,0)}
+    .sh{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(5,6,10,0) 0%,rgba(5,6,10,.42) 45%,rgba(5,6,10,.74) 100%)}
     .tx{position:absolute;left:120px;bottom:58px;width:430px;font-family:Inter,'Noto Sans KR',sans-serif;color:rgba(255,255,255,.72)}
     .tx b{display:block;font-weight:400;font-size:27px;letter-spacing:.02em;color:rgba(255,255,255,.78);margin-bottom:18px}
     .tx p{font-size:14.5px;line-height:1.6;letter-spacing:.01em;color:rgba(255,255,255,.55)}
